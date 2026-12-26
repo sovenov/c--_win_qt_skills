@@ -1,31 +1,21 @@
 # Maintaining the skills
 
-[Русский](CONTRIBUTING.ru.md) · [Security](SECURITY.md) · [Evidence](docs/verification-0.3.0.md)
+[Русский](CONTRIBUTING.ru.md) · [Security](SECURITY.md) · [Evidence](docs/verification-0.4.0.md)
 
 Version all three skills and the release together. A patch corrects compatible behavior, a minor adds compatible capabilities, a major marks incompatible changes. The Qt version is independent and requires an explicit user decision to change. Give every changed kit set its own revision and extraction directory.
 
 1. Edit shared helpers under `skills/cpp-qt-windows-development`. Run `python tools/sync.py --write`. For gallery JSON use `python tools/gallery_data.py --write`. Review the diff and both languages. Keep each skill usable on its own.
 2. In a local Python environment with `tests/requirements.txt` run `python -B -m unittest discover -s tests -v` and `python -B -m unittest discover -s tests/evaluation -v`. Run `python tests/gallery.py --native EXE` with the staged Style Lab and Chromium. Use `tests/discovery.ps1` for a copied skill and `tests/guest-runner.ps1` for local fixtures.
-3. Check `sdk/Setup.ps1 -All -VerifyOnly`, then `tests/sdk.ps1` and `tests/tls/Test-Tls.ps1` per profile. Match `-Arch`, `-Graphics`, `-Linkage`, explicit TLS kit and new output directories. For Qt source and notice generation see [provenance](sdk/NOTICE.md). Commit reviewed archives and their manifest together. Keep `sdk/ms` and private data out of the index.
-4. Record hashes, platform, guest tests, static analysis and gaps separately. CI's manual `all_profiles` job covers the eight kits. `build_qt` separately builds shared Qt from source. Review the Qt licence first. Use only authorized guests. Do not publish without approval.
+3. Run `tests/dependencies.ps1` in a fresh Windows PowerShell process. Supply `-Repository` with the `c++_win_qt_req` location for integration checks. Run `python -B -m unittest discover -s tests -v` and `.\sdk\Setup.ps1 -All -VerifyOnly` in the companion repo. Use `tests/sdk.ps1` and `tests/tls/Test-Tls.ps1` per profile. Run `tests/incremental.ps1 -Output .local/header-check` with a prepared x64 Software Static kit.
+4. After a package change, compare companion `sdk/manifest.json` with development `assets/dependencies.json`. Pin its new SHA-256 in `scripts/Install-Dependencies.ps1`, copy the same script to companion `sdk/Setup.ps1` and resync. Keep package archives in the companion only. Keep `sdk/ms` and private data outside both Git histories.
+5. Skills CI runs without the SDK. The manual `all_profiles` matrix takes `packages_url` pointing at raw HTTPS files at a reviewed commit. `build_qt` builds from source separately after licence review. Record host and guest checks separately. Publication requires explicit permission.
 
-Run `powershell -NoProfile -File tests/incremental.ps1 -Output .local/header-check` to exercise header tracking. The test edits only its own copy of the header and checks the compiler output timestamp.
+## Local skill archives
 
-## Local archives
-
-Use a reviewed clean commit and an empty output directory. A fixed ZIP time avoids future-dated CMake files across time zones. Adjust the version and names together.
-
-```powershell
-New-Item -ItemType Directory dist/0.3.0
-python -B tools/pack.py dist/0.3.0/skills
-git archive --format=zip -1 --mtime=2026-01-01T00:00:00Z --prefix=cpp_qt_win_skills/ -o dist/0.3.0/cpp_qt_win_skills.zip HEAD
-```
-
-Optional private copy on your own licensed build PC, after [preparing sdk/ms](sdk/README.md) and reviewing the terms for your devices.
+Use a clean commit and a new output directory.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy RemoteSigned -File sdk/Test-Toolchain.ps1
-python -B tools/pack_private.py dist/0.3.0/cpp_qt_win_skills.zip dist/0.3.0/private/cpp_qt_win_skills-0.3.0-portable.zip --for-own-build-devices
+New-Item -ItemType Directory dist/0.4.0
+python -B tools/pack.py dist/0.4.0/skills
+git archive --format=zip -1 --mtime=2026-01-01T00:00:00Z --prefix=cpp_qt_win_skills/ -o dist/0.4.0/cpp_qt_win_skills.zip HEAD
 ```
-
-Keep private archives separate. Verify hashes, inspect package entries and run a build from a fresh extraction. Never zip the entire working directory.

@@ -38,11 +38,6 @@
 /sdk/.ms-*/
 /sdk/tools/
 /sdk/.extract-*/
-!/sdk/packages/tools.zip
-!/sdk/NOTICES.zip
-!/sdk/packages/x??-desktop-shared.zip
-!/sdk/packages/x??-desktop-static.zip
-!/sdk/packages/x??-software-shared.zip
-!/sdk/packages/x??-software-static.zip
-!/sdk/sources/qtbase-everywhere-opensource-src-5.15.19.tar.xz
-!/sdk/sources/qttools-everywhere-opensource-src-5.15.19.tar.xz
+/sdk/packages/
+/sdk/sources/
+/sdk/*.part*

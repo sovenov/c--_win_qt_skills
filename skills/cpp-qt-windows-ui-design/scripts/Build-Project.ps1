@@ -11,11 +11,16 @@ param([Parameter(Mandatory)][string]$Source,
       [ValidateRange(1,64)][int]$Jobs=4)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
-if (!$Kit) {$SdkRoot=Find-QtSdk $SdkRoot $Source}
-$env:QT51519_ROOT=Resolve-QtPrefix $Kit $SdkRoot $Arch $Graphics $Linkage
+$toolsRoot=Find-QtSdk $SdkRoot $Source -Optional
+if (!$Kit -and !$SdkRoot -and $toolsRoot -and !$env:QT51519_ROOT -and
+    (Test-Path -LiteralPath "$Source/sdk/manifest.json")) {$SdkRoot=$toolsRoot}
+$env:QT51519_ROOT=Resolve-QtPrefix $Kit $SdkRoot $Arch $Graphics $Linkage $Toolset
+if ($Kit -and (Test-Path -LiteralPath "$Kit/../../manifest.json")) {$toolsRoot=[IO.Path]::GetFullPath("$Kit/../..")}
+# Capture the exact host tools before private MSVC restricts the process PATH.
+$programs=Get-BuildPrograms $toolsRoot @(Get-VisualToolsets)
 Set-QtToolchain $Arch $Toolset $env:QT51519_ROOT
 Assert-QtKit $env:QT51519_ROOT $Arch $Toolset $Linkage $Graphics
-Enable-QtBuildTools $env:QT51519_ROOT
+Enable-QtBuildTools $env:QT51519_ROOT $programs
 $env:Path="$env:QT51519_ROOT\bin;$env:Path"
 $env:QT_PLUGIN_PATH="$env:QT51519_ROOT\plugins"
 $env:QT_QPA_PLATFORM_PLUGIN_PATH="$env:QT_PLUGIN_PATH\platforms"

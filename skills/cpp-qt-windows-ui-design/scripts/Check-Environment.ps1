@@ -1,5 +1,9 @@
 [CmdletBinding()]
-param([string[]]$QtRoots=@(), [string[]]$ApprovedVM=@(),[string]$SdkRoot=$env:CPP_QT_WIN_SDK,[switch]$IncludeVMs,[switch]$Details)
+param([ValidateSet('x64','x86')][string]$Arch='x64',
+      [ValidateSet('Desktop','Software')][string]$Graphics='Desktop',
+      [ValidateSet('Shared','Static')][string]$Linkage='Shared',
+      [ValidateSet('v143','v142')][string]$Toolset='v143',[string]$Kit,
+      [string[]]$QtRoots=@(), [string[]]$ApprovedVM=@(),[string]$SdkRoot,[switch]$IncludeVMs,[switch]$Details)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
 $windows=$env:OS -eq 'Windows_NT'
@@ -17,6 +21,7 @@ $vms=@()
 $vs=@()
 $notes=@()
 $offline=$null
+$requestedSdk=$SdkRoot
 $SdkRoot=Find-QtSdk $SdkRoot -Optional
 if ($SdkRoot) {
     try {
@@ -54,7 +59,7 @@ if ($windows) {
             $bins[$pair.Key]+=@(Get-Item -Path (Join-Path $pf $pair.Value) -ErrorAction SilentlyContinue | ForEach-Object FullName)
         }
     }
-    $QtRoots+=@((Get-PSDrive -PSProvider FileSystem | ForEach-Object {Join-Path $_.Root 'Qt'}))
+    $QtRoots+=@((Get-PSDrive -PSProvider FileSystem | Where-Object {!$_.DisplayRoot -and $_.Root -match '^[A-Za-z]:\\$'} | ForEach-Object {Join-Path $_.Root 'Qt'}))
     if ($scanVM -and $bins.VBoxManage.Count) {
         $vb=$bins.VBoxManage[0]
         $registered=& $vb list vms 2>$null
@@ -100,6 +105,8 @@ if ($windows) {
         }
     }
 }
+$roots=@($kits | ForEach-Object Root)
+$plan=Get-QtRequirements -Arch $Arch -Graphics $Graphics -Linkage $Linkage -Toolset $Toolset -Kit $Kit -SdkRoot $requestedSdk -QtRoots $roots -Details:$Details
 $mode=if (!$windows) {'limited'} elseif ($vms | Where-Object Approved) {'local+approved-candidates'} else {'local'}
 $policy=if ($windows) {"$(Get-ExecutionPolicy)"} else {'n/a'}
 if ($policy -in 'Restricted','AllSigned') {$notes+='Check Get-ExecutionPolicy -List. Respect organizational policy.'}
@@ -109,7 +116,7 @@ if (!$Details) {
     $bins=@($bins.Keys | Where-Object {$bins[$_].Count -gt 0})
     $versions=@()
 }
-$arch=if ('System.Runtime.InteropServices.RuntimeInformation' -as [type]) {
+$osArch=if ('System.Runtime.InteropServices.RuntimeInformation' -as [type]) {
     [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
 } elseif ([Environment]::Is64BitOperatingSystem) {'X64'} else {'X86'}
-[ordered]@{ExecutionPolicy=$policy;OS=$os;Architecture=$arch;Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;OfflineQt=$offline;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6
+[ordered]@{Requirements=$plan;ExecutionPolicy=$policy;OS=$os;Architecture=$osArch;Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;OfflineQt=$offline;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6

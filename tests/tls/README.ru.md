@@ -5,7 +5,7 @@
 Укажите новый каталог результатов и точный комплект Qt 5.15.19 Open Source со Schannel. Параметры `-Arch`, `-Graphics` и `-Linkage` должны соответствовать комплекту.
 
 ```powershell
-powershell -NoProfile -File tests/tls/Test-Tls.ps1 -Kit sdk/qt-5.15.19-r1/x64-software-static -Arch x64 -Graphics Software -Linkage Static -Output .local/tls64
+powershell -NoProfile -File tests/tls/Test-Tls.ps1 -Kit ../c++_win_qt_req/sdk/qt-5.15.19-r1/x64-software-static -Arch x64 -Graphics Software -Linkage Static -Output .local/tls64
 ```
 
 CTest проверяет выбор Schannel. Скрипт собирает поставку в `app/` и запускает четыре отдельных процесса с ограниченным PATH. Сервер слушает случайный порт на 127.0.0.1. Клиент Qt требует проверку сертификата и TLS 1.2. Первый тест проверяет обмен ping и pong через сокет, второй проверяет точный ответ на HTTPS GET. Ещё два запроса должны завершиться ожидаемыми ошибками проверки доверия и имени узла до отправки каких-либо HTTP-данных. Результаты запуска и хеш программы сохраняются в `tls.json`. Анализ PE, другие протоколы и публичные сайты проверяются отдельно.

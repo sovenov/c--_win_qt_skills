@@ -12,6 +12,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 DEV = ROOT/'skills/cpp-qt-windows-development'
 UI = ROOT/'skills/cpp-qt-windows-ui-design'
+LOCK = DEV/'assets/dependencies.json'
+REPO = Path(os.environ.get('CPP_QT_WIN_REQ',ROOT.parent/'c++_win_qt_req'))
+SDK = REPO if REPO.name.lower()=='sdk' else REPO/'sdk'
+SOURCE = SDK/json.loads(LOCK.read_bytes())['files']['qtbase']['path']
 
 
 class Release(unittest.TestCase):
@@ -25,14 +29,22 @@ class Release(unittest.TestCase):
         self.assertEqual(hashlib.sha256((assets/'qtbase.patch').read_bytes()).hexdigest(),series['patch'])
         self.assertIn(hashlib.sha256((assets/'series.json').read_bytes()).hexdigest(),
                       (DEV/'scripts/Security.ps1').read_text(encoding='utf8'))
-        for name in ('series.json','qtbase.patch'):
-            self.assertEqual((assets/name).read_bytes(), (ROOT/'sdk/security'/name).read_bytes())
-        ledger=json.loads((ROOT/'sdk/security/advisories.json').read_bytes())
+        entries=json.loads(LOCK.read_bytes())['files']
+        for name,key in [('series.json','series'),('qtbase.patch','security')]:
+            self.assertEqual(hashlib.sha256((assets/name).read_bytes()).hexdigest(),entries[key]['sha256'])
+        ledger=json.loads((ROOT/'docs/advisories.json').read_bytes())
         self.assertEqual(ledger['series_sha256'],hashlib.sha256((assets/'series.json').read_bytes()).hexdigest())
         self.assertEqual(ledger['applied'],[item['id'] for item in series['applied']])
         ids=ledger['already_in_base']+ledger['applied']+list(ledger['excluded'])
         self.assertEqual(len(ids),len(set(ids)))
 
+    @unittest.skipUnless((SDK/'Setup.ps1').is_file(),'optional companion repository')
+    def test_same_catalog(self):
+        self.assertEqual(LOCK.read_bytes(),(SDK/'manifest.json').read_bytes())
+        self.assertEqual((DEV/'scripts/Install-Dependencies.ps1').read_text(encoding='utf-8'),
+                         (SDK/'Setup.ps1').read_text(encoding='utf-8'))
+
+    @unittest.skipUnless(SOURCE.is_file(),'optional original qtbase source')
     @unittest.skipUnless(sys.platform=='win32','Windows PowerShell patch helper')
     def test_apply_and_verify_security_series(self):
         assets=DEV/'assets/security'
@@ -42,7 +54,7 @@ class Release(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp)
             env['TEST_QT_SOURCE']=temp
-            with tarfile.open(ROOT/'sdk/sources/qtbase-everywhere-opensource-src-5.15.19.tar.xz','r|xz') as src:
+            with tarfile.open(SOURCE,'r|xz') as src:
                 for member in src:
                     name=member.name.partition('/')[2]
                     if name in expected:
@@ -101,7 +113,7 @@ class Release(unittest.TestCase):
                             'test_skills.Tools.test_stage_checks'],env=env,cwd=ROOT/'tests',check=True)
 
     def test_no_public_compiler(self):
-        manifest=json.loads((ROOT/'sdk/manifest.json').read_bytes())
+        manifest=json.loads((LOCK).read_bytes())
         self.assertTrue(all(not v['path'].startswith('ms/') for v in manifest['files'].values()))
         if (ROOT/'.git').exists():
             self.assertEqual(subprocess.check_output(['git','ls-files','--','sdk/ms'],cwd=ROOT),b'')

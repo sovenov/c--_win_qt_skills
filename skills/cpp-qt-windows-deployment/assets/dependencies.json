@@ -1,6 +1,16 @@
 {
   "edition": "OpenSource",
   "files": {
+    "cmake": {
+      "bytes": 19832619,
+      "path": "packages/cmake.zip",
+      "sha256": "f8abc0dd19fc896c26519e8ec51f1927459e2cde694c0c0cea565fd936095329"
+    },
+    "ninja": {
+      "bytes": 312450,
+      "path": "packages/ninja.zip",
+      "sha256": "4e0d35750f6200647aecd3b314b9cc40b2b57912dc72528bda353f9d9763e539"
+    },
     "notices": {
       "bytes": 233980,
       "path": "NOTICES.zip",
@@ -30,11 +40,6 @@
       "bytes": 11039,
       "path": "security/series.json",
       "sha256": "1a382f4290a1db1d08e932fd77c0309768e3b1cda0b70e5ca63b3b7e191056db"
-    },
-    "tools": {
-      "bytes": 20190695,
-      "path": "packages/tools.zip",
-      "sha256": "31bd1bdff6887a624fb71b4bf2b565bbe0d030aadb43fe200229523d8659de43"
     },
     "x64-desktop-shared": {
       "bytes": 28798628,

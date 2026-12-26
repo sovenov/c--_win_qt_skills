@@ -1,11 +1,6 @@
 * text=auto
 *.png binary
 **/security/qtbase.patch text eol=lf whitespace=-blank-at-eol
-/sdk/packages/*.zip binary
-/sdk/NOTICES.zip binary
-# A context-only blank line in a unified diff consists of one space.
-/sdk/sources/*.patch text eol=lf whitespace=-blank-at-eol
-/sdk/sources/*.tar.xz binary
 *.py text eol=lf
 *.md text eol=lf
 *.ps1 text eol=crlf

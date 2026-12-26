@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · 26 December 2026 · local
+
+- Moved package archives and preparation tools to `c++_win_qt_req`. Split CMake with CTest and Ninja. Kept Qt pinned to 5.15.19 Open Source.
+- Added a profile check, three setup options, file-by-file SHA-256 validation and a manual recovery path to each skill.
+- Split package verification from skill tests. [Setup](sdk/README.md) · [Results](docs/verification-0.4.0.md).
+
 ## 0.3.0 · 26 December 2026 · local
 
 - Rebuilt all eight Qt 5.15.19 Open Source kits with 2026.12-r1 security changes, Schannel and integrity checks. Added [security maintenance](SECURITY.md) and [release steps](CONTRIBUTING.md).

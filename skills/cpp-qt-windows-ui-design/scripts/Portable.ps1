@@ -1,3 +1,24 @@
+# A local archive source and an active SDK may be different folders.
+function Find-QtRepository([string]$Project) {
+    if ($env:CPP_QT_WIN_REQ) {
+        $base=$env:CPP_QT_WIN_REQ
+        if ((Split-Path -Leaf $base) -ne 'sdk') {$base=Join-Path $base 'sdk'}
+        return $base
+    }
+    foreach ($base in $Project,$PWD.ProviderPath,$PSScriptRoot) {
+        if (!$base) {continue}
+        $dir=Get-Item -LiteralPath $base -ErrorAction SilentlyContinue
+        while ($dir -and $dir.Parent) {
+            $path=Join-Path $dir.Parent.FullName 'c++_win_qt_req/sdk'
+            if (Test-Path -LiteralPath "$path/manifest.json" -PathType Leaf) {
+                return (Resolve-Path -LiteralPath $path).ProviderPath
+            }
+            if (Test-Path -LiteralPath "$($dir.FullName)/.git") {break}
+            $dir=$dir.Parent
+        }
+    }
+}
+
 # Resolve a root, never a substitute Qt version. Explicit settings fail closed.
 function Find-QtSdk([string]$SdkRoot,[string]$Project,[switch]$Optional) {
     if (!$SdkRoot) {$SdkRoot=$env:CPP_QT_WIN_SDK}
@@ -25,6 +46,14 @@ function Find-QtSdk([string]$SdkRoot,[string]$Project,[switch]$Optional) {
             }
         }
     }
+    if (!$SdkRoot -and $env:LOCALAPPDATA) {
+        $cache=Join-Path $env:LOCALAPPDATA 'cpp_qt_win_skills/sdk'
+        if (Test-Path -LiteralPath "$cache/manifest.json" -PathType Leaf) {$SdkRoot=$cache}
+    }
+    if (!$SdkRoot) {
+        $local=Find-QtRepository $Project
+        if ($local -and (Test-Path -LiteralPath "$local/manifest.json" -PathType Leaf)) {$SdkRoot=$local}
+    }
     if (!$SdkRoot -and $Optional) {return}
     if (!$SdkRoot -or !(Test-Path -LiteralPath "$SdkRoot/manifest.json" -PathType Leaf)) {
         throw 'Missing SDK manifest. Supply -SdkRoot or CPP_QT_WIN_SDK with the extracted SDK directory.'
@@ -44,7 +73,7 @@ function Get-QtKitDirectory($Manifest) {
     return 'qt-5.15.19'
 }
 
-function Enable-PortableMsvc([string]$Root,[string]$Arch) {
+function Enable-PortableMsvc([string]$Root,[string]$Arch,[switch]$CheckOnly) {
     if (![Environment]::Is64BitProcess) {throw 'Run x64 PowerShell on Windows x64.'}
     if ($env:CL -or $env:_CL_ -or $env:LINK -or $env:_LINK_) {throw 'Review compiler/linker overrides before building'}
     $root=(Resolve-Path -LiteralPath $Root).ProviderPath
@@ -65,6 +94,7 @@ function Enable-PortableMsvc([string]$Root,[string]$Arch) {
             throw "Incomplete or changed private toolchain: $item"
         }
     }
+    if ($CheckOnly) {return}
     $env:VCToolsInstallDir="$root\vc\"
     $env:VCToolsVersion=$metadata.compiler
     $env:VCToolsRedistDir="$root\redist\"

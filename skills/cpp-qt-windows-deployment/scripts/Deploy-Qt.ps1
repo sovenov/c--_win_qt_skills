@@ -7,7 +7,7 @@ param([string]$Kit,[string]$SdkRoot,[Parameter(Mandatory)][string]$Exe,
       [switch]$AppLocalCRT,[switch]$SystemCRT,[switch]$SQLite)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
-$Kit=Resolve-QtPrefix $Kit $SdkRoot $Arch $Graphics $Linkage
+$Kit=Resolve-QtPrefix $Kit $SdkRoot $Arch $Graphics $Linkage $Toolset
 Set-QtToolchain $Arch $Toolset $Kit
 Assert-QtKit $Kit $Arch $Toolset $Linkage $Graphics
 if ($AppLocalCRT -and $SystemCRT) {throw 'Choose one runtime deployment method'}

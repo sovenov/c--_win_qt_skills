@@ -5,7 +5,7 @@
 Use a new output directory and an explicit Schannel-enabled Qt 5.15.19 Open Source kit. Set `-Arch`, `-Graphics` and `-Linkage` to match the kit.
 
 ```powershell
-powershell -NoProfile -File tests/tls/Test-Tls.ps1 -Kit sdk/qt-5.15.19-r1/x64-software-static -Arch x64 -Graphics Software -Linkage Static -Output .local/tls64
+powershell -NoProfile -File tests/tls/Test-Tls.ps1 -Kit ../c++_win_qt_req/sdk/qt-5.15.19-r1/x64-software-static -Arch x64 -Graphics Software -Linkage Static -Output .local/tls64
 ```
 
 CTest checks the backend. The script then stages the client in `app/` and runs four isolated processes with a restricted PATH. The server listens on a random IPv4 loopback port. The Qt client requires peer verification and TLS 1.2. A socket exchanges ping and pong. An HTTPS GET must return the exact expected response. Two more HTTPS requests must fail with the expected certificate errors for missing trust and a wrong name, before sending any HTTP data. See `tls.json` for the runtime results and executable hash. PE analysis and testing other protocols or public sites are separate.

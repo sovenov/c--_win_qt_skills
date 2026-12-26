@@ -17,6 +17,7 @@ function Assert-DetectedRoot([string]$Expected,[string]$Actual) {
 }
 $env:LOCALAPPDATA="$scratch/config"
 $env:CPP_QT_WIN_SDK=$null
+$env:CPP_QT_WIN_REQ=$null
 foreach ($name in 'a','b') {Set-Content "$scratch/$name/manifest.json" $manifest -Encoding ASCII}
 @{root="$scratch/a"} | ConvertTo-Json | Set-Content "$env:LOCALAPPDATA/cpp_qt_win_skills/sdk.json" -Encoding UTF8
 Push-Location -LiteralPath $project

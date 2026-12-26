@@ -5,7 +5,13 @@ param([Parameter(Mandatory)][string]$Root,
       [ValidateSet('Shared','Static')][string]$Linkage='Shared',
       [ValidateSet('x64','x86')][string]$Arch='x64',
       [ValidateRange(1,64)][int]$Jobs=4,
-      [switch]$ConfirmLicense,[switch]$Resume,[switch]$DebugAndRelease)
+      [string]$SourceCache,[switch]$ConfirmLicense,[switch]$Resume,[switch]$DebugAndRelease)
 $ErrorActionPreference='Stop'
 $build="$PSScriptRoot/../skills/cpp-qt-windows-development/scripts/Build-Qt.ps1"
-& $build -Root $Root -Arch $Arch -Graphics $Graphics -Linkage $Linkage -Jobs $Jobs -SourceCache "$PSScriptRoot/sources" -Offline -UseNMake -ConfirmLicense:$ConfirmLicense -Resume:$Resume -DebugAndRelease:$DebugAndRelease
+if (!$SourceCache) {
+    . "$PSScriptRoot/../skills/cpp-qt-windows-development/scripts/Portable.ps1"
+    $sdk=Find-QtSdk -Optional
+    if (!$sdk) {throw 'Use -SourceCache or prepare qtbase,qttools with Setup.ps1 -Component first.'}
+    $SourceCache=Join-Path $sdk 'sources'
+}
+& $build -Root $Root -Arch $Arch -Graphics $Graphics -Linkage $Linkage -Jobs $Jobs -SourceCache $SourceCache -Offline -UseNMake -ConfirmLicense:$ConfirmLicense -Resume:$Resume -DebugAndRelease:$DebugAndRelease

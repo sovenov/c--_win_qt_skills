@@ -1,5 +1,6 @@
 # Use this file in a child PowerShell process. No user or machine variables change.
 . "$PSScriptRoot/Portable.ps1"
+. "$PSScriptRoot/Requirements.ps1"
 function Get-VisualToolsets {
     $vswhere = (Get-Command vswhere.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (!$vswhere -and ${env:ProgramFiles(x86)}) {
@@ -19,13 +20,17 @@ function Set-QtToolchain([string]$Arch,[string]$Toolset,[string]$Kit,[switch]$In
         if (!$ms -and $Kit -and (Test-Path -LiteralPath "$Kit/../../ms")) {
             $ms=[IO.Path]::GetFullPath("$Kit/../../ms")
         }
+        if (!$ms -and $Kit) {
+            $adjacent=Find-QtSdk -Optional
+            if ($adjacent -and (Test-Path -LiteralPath "$adjacent/ms/toolchain.json")) {$ms="$adjacent/ms"}
+        }
         if ($ms) {
             Enable-PortableMsvc $ms $Arch
             return
         }
     }
     $match = if ($Toolset -eq 'v143') {'^14\.[34]\d\.'} else {'^14\.2\d\.'}
-    $vc = Get-VisualToolsets | Where-Object { $_.Version -match $match } | Sort-Object { [version]$_.Version } -Descending | Select-Object -First 1
+    $vc = Get-InstalledCompiler @(Get-VisualToolsets) $Toolset $Arch
     if (!$vc) {throw "Missing $Toolset. Install the corresponding MSVC tools or use a prepared build host."}
     $bat=Join-Path $vc.Root 'VC\Auxiliary\Build\vcvarsall.bat'
     $ver=([version]$vc.Version).ToString(2)
@@ -64,29 +69,22 @@ function Copy-QtReleaseRuntime([string]$Arch,[string]$Destination) {
         } else {Copy-Item -LiteralPath $dll.FullName -Destination $target}
     }
 }
-function Resolve-QtPrefix([string]$Kit,[string]$SdkRoot,[string]$Arch,[string]$Graphics,[string]$Linkage) {
-    # An explicit prefix always wins. Never browse PATH for another Qt.
+function Resolve-QtPrefix([string]$Kit,[string]$SdkRoot,[string]$Arch,[string]$Graphics,[string]$Linkage,[string]$Toolset='v143') {
+    # An explicit prefix always wins. Reject nonmatching versions before running Qt.
     if ($Kit) {
         if ($SdkRoot) {throw 'Choose either -Kit or -SdkRoot'}
         return (Resolve-Path -LiteralPath $Kit).ProviderPath
     }
-    $SdkRoot=Find-QtSdk $SdkRoot
-    $folderName=Get-QtKitDirectory (Get-Content -LiteralPath "$SdkRoot/manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json)
-    $name=("$Arch-$Graphics-$Linkage").ToLowerInvariant()
-    $folder=Join-Path $SdkRoot "$folderName/$name"
-    if (!(Test-Path -LiteralPath "$folder/qt-build.json" -PathType Leaf)) {
-        throw "Missing exact Qt 5.15.19 Open Source $name. Use sdk/Setup.ps1 -Arch $Arch -Graphics $Graphics -Linkage $Linkage or supply -Kit."
-    }
-    return (Resolve-Path -LiteralPath $folder).ProviderPath
+    $pinned=[bool]($SdkRoot -or $env:CPP_QT_WIN_SDK)
+    $SdkRoot=Find-QtSdk $SdkRoot -Optional
+    $found=Find-QtPrefixCandidate $null $SdkRoot $Arch $Graphics $Linkage $Toolset @() -Pinned:$pinned
+    if (!$found) {throw "Missing exact Qt 5.15.19 Open Source $Arch-$Graphics-$Linkage. Run Check-Environment.ps1, then choose setup or supply -Kit."}
+    return $found
 }
-function Enable-QtBuildTools([string]$Kit) {
-    if (Test-Path -LiteralPath "$Kit/../../manifest.json" -PathType Leaf) {
-        $tools=[IO.Path]::GetFullPath("$Kit/../../tools")
-        foreach ($exe in 'cmake/bin/cmake.exe','cmake/bin/ctest.exe','ninja/ninja.exe') {
-            if (!(Test-Path -LiteralPath "$tools/$exe" -PathType Leaf)) {throw "Incomplete portable SDK. Missing $exe"}
-        }
-        $env:Path="$tools\cmake\bin;$tools\ninja;$env:Path"
-    }
+function Enable-QtBuildTools([string]$Kit,$Programs) {
+    if (!$Programs) {$Programs=Get-BuildPrograms (Find-QtSdk -Optional) @(Get-VisualToolsets)}
+    if (!$Programs.cmake -or !$Programs.ninja) {throw 'Need CMake 3.21+ with CTest and Ninja. Run Check-Environment.ps1.'}
+    $env:Path="$($Programs.cmake);$($Programs.ninja);$env:Path"
 }
 function Assert-QtKit([string]$Kit,[string]$Arch,[string]$Toolset,[string]$Linkage='Shared',[string]$Graphics='Desktop') {
     $pri=Get-Content -LiteralPath "$Kit\mkspecs\qconfig.pri"
@@ -108,6 +106,10 @@ function Assert-QtKit([string]$Kit,[string]$Arch,[string]$Toolset,[string]$Linka
         }
     }
     if ((& "$Kit\bin\qmake.exe" -query QT_VERSION) -ne '5.15.19' -or $LASTEXITCODE) { throw 'Wrong qmake' }
+    if (Test-Path -LiteralPath "$Kit/.package-sha256") {
+        $prefix=& "$Kit\bin\qmake.exe" -query QT_INSTALL_PREFIX
+        if ($LASTEXITCODE -or [IO.Path]::GetFullPath($prefix) -ne [IO.Path]::GetFullPath($Kit)) {throw 'Qt prefix is not relocatable'}
+    }
     if ((& "$Kit\bin\qmake.exe" -query QMAKE_XSPEC) -ne 'win32-msvc') { throw 'Require MSVC Qt kit' }
     if (Test-Path -LiteralPath "$Kit\qt-build.json") {
         $recipe=Get-Content -LiteralPath "$Kit\qt-build.json" -Raw | ConvertFrom-Json

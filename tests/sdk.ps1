@@ -8,9 +8,9 @@ param([Parameter(Mandatory)][string]$Output,[string]$Python='python',
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot/..").ProviderPath
 $shell=(Get-Process -Id $PID).Path
-if (!$PackageRoot) {$PackageRoot="$root/sdk"}
-if (!$SdkRoot) {$SdkRoot=$PackageRoot}
-$kit=& "$PackageRoot/Setup.ps1" -Destination $SdkRoot -Arch $Arch -Graphics $Graphics -Linkage $Linkage
+. "$root/skills/cpp-qt-windows-development/scripts/Toolchain.ps1"
+$profile=("$Arch-$Graphics-$Linkage").ToLowerInvariant()
+$kit=& "$root/sdk/Setup.ps1" -Source $PackageRoot -Destination $SdkRoot -Component $profile
 if ($Linkage -eq 'Shared') {
     & "$root/tools/verify-windows.ps1" -Kit $kit -Output $Output -Arch $Arch -Python $Python -Graphics $Graphics
     return

@@ -1,6 +1,6 @@
 # cpp_qt_win_skills
 
-[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/verification-0.3.0.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
+[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/verification-0.4.0.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
 
 Three independent Agent Skills for building Windows desktop software with C++ and Qt. Each directory works by itself in Codex, Claude Code or another agent supporting SKILL.md.
 
@@ -14,11 +14,19 @@ Three independent Agent Skills for building Windows desktop software with C++ an
 
 Target Windows 10 Enterprise LTSB 2016 version 1607 build 14393 through Windows 11. The [Qt matrix](https://doc.qt.io/archives/qt-5.15/windows.html) and this project's tested configurations have different scope. See [the actual matrix](docs/verification.md). Virtualization is optional.
 
-## Start with 0.3.0
+## Start with 0.4.0
 
-On a Windows x64 development PC, extract the private archive containing `sdk/ms` to a short local path such as `C:\Q`. Start `sdk\QuickStart.cmd` to build, test and launch Style Lab. This needs no installation of Visual Studio, Windows SDK, Python, CMake or Qt on the target PC. The Git checkout expects your own Microsoft tools. See [preparing a portable folder](sdk/README.md).
+This checkout contains skills, examples, scripts and tests. The separate `c++_win_qt_req` repository holds the packages. A configured PC needs only the skills.
 
-For a new window, run this command from the project root with a fresh output directory.
+Check your target first. Run `.\sdk\Doctor.cmd` for a normal build. For a single software-rendered EXE use the following command.
+
+```powershell
+.\sdk\Doctor.cmd -Linkage Static -Graphics Software
+```
+
+When `Requirements.Ready` is `true`, proceed to the build. Otherwise the agent offers standard installers, developer-managed setup, or agent-assisted setup of the missing components from `c++_win_qt_req`. For the third option with a sibling checkout run `.\sdk\Setup.cmd -InstallMissing -Linkage Static -Graphics Software`. [Individual files, HTTPS and manual setup](sdk/README.md).
+
+Build a window in a new output directory.
 
 ```powershell
 .\sdk\Build.cmd -Template desktop -SingleExe -Software -Output .local\my-app
@@ -26,7 +34,7 @@ For a new window, run this command from the project root with a fresh output dir
 
 Edit `.local\my-app\source`. Run the EXE in `.local\my-app\app`. Choose `-Template console` for a CLI or `-Example` for a demo. Use `-SingleExe` to embed Qt, plugins and the C++ runtime. Use `-Software` to select raster rendering without required D3D, DXGI or OpenGL imports. Omit both for shared Desktop. Add `-Arch x86` for 32-bit targets. Windows system libraries remain necessary.
 
-[Eight profiles and Windows 1607 checks](docs/verification-0.3.0.md) · [Security and Schannel](SECURITY.md) · [Model comparison](tests/evaluation/results-0.3.0.md) · [Licences and relinking](sdk/NOTICE.md).
+[Eight profiles and Windows 1607 checks](docs/verification-0.3.0.md) · [Security and Schannel](SECURITY.md) · [Model comparison](tests/evaluation/results-0.3.0.md) · [Licences and relinking](skills/cpp-qt-windows-deployment/references/licensing.md).
 
 ## Start without installing anything
 
@@ -45,7 +53,7 @@ if (Test-Path -LiteralPath "$parent/$name") { throw 'Review existing copy before
 Copy-Item -LiteralPath "skills/$name" -Destination $parent -Recurse
 ```
 
-A copied skill has no SDK binaries. For a separate SDK set `$env:CPP_QT_WIN_SDK = 'C:\Q\cpp_qt_win_skills\sdk'` in the agent's session using the actual location, or supply `-SdkRoot`. Use `sdk\Doctor.cmd` for diagnostics.
+A copied skill has no SDK binaries. For a separate SDK set `$env:CPP_QT_WIN_SDK = 'C:\Q\c++_win_qt_req\sdk'` in the agent's session using the actual location, or supply `-SdkRoot`. Use `sdk\Doctor.cmd` for diagnostics.
 
 Restart discovery in a fresh session. Invoke `$cpp-qt-windows-development` in Codex or `/cpp-qt-windows-development` in Claude Code. Implicit routing depends on the host and available descriptions. For a combined task expose the relevant folders. Git changes do not update installed copies. Compare local modifications before replacing anything.
 

@@ -1,68 +1,47 @@
-# Offline Qt SDK for Windows
+# Selective Windows setup
 
-[Русский](README.ru.md) · [Test evidence](../docs/verification-0.3.0.md) · [Distribution notes](NOTICE.md) · [Manifest](manifest.json)
+[Русский](README.ru.md) · [Skills](../README.md) · [Package list and SHA-256](../skills/cpp-qt-windows-development/assets/dependencies.json)
 
-The eight **Qt 5.15.19 Open Source Release** kits in `2026.12-r1` include QtNetwork with Windows Schannel. CMake 3.31.10, CTest, Ninja 1.13.2 and the Qt sources are bundled. [Security updates](../SECURITY.md) · [HTTPS verification](../tests/tls/README.md).
+This folder holds launchers. The companion repository `c++_win_qt_req` supplies individual packages, sources, patches and notices. A configured PC requires no companion download.
 
-## Portable folder
+## Check first
 
-1. Verify the private ZIP hash. Extract to a short local path on Windows x64, for example `C:\Q`. Keep `sdk` and `skills` together. The private version contains MSVC v143 and Windows SDK in `sdk/ms`. Normal application builds use built-in Windows PowerShell 5.1 and require no installations, writes to system folders or network downloads.
-2. Run `.\sdk\Doctor.cmd` from the root. For full verification use `powershell -NoProfile -ExecutionPolicy RemoteSigned -File sdk/Test-Toolchain.ps1`. Double-click `sdk\QuickStart.cmd` to create a fresh directory in `.local`, build and launch Style Lab.
-3. If blocked, inspect `Get-ExecutionPolicy -List` and the archive's origin. The CMD launchers request RemoteSigned only for the child process. For downloaded ZIPs verify the SHA-256 and source first. If allowed, unblock the trusted archive in file properties before extraction. Managed policies have priority. No machine settings change.
+Run `.\sdk\Doctor.cmd` for x64 Desktop Shared. Request a different profile with matching flags throughout. Use `-Details` for local paths and `-IncludeVMs` only for requested inventory. `Requirements.Ready` describes local prerequisites. Actual builds and runtime tests remain necessary.
 
-Git and the shared ZIP expect your own compiler and Windows SDK. Prepare the private copy on a licensed PC with MSVC 14.4x x64/x86, SDK 10.0.26100.0 and Python 3.10+. Review the [terms](NOTICE.md). For your own authorized build devices run `powershell -NoProfile -ExecutionPolicy RemoteSigned -File sdk/Export-Toolchain.ps1 -ForOwnBuildDevices` from the root to create `sdk/ms`. See [maintainer steps](../CONTRIBUTING.md) for assembly. Keep this private. Python is optional for additional audits on the target.
+If ready, go straight to the build. Otherwise show `Missing` and let the developer choose.
 
-## One executable
+1. Use Visual Studio Installer with Community or Build Tools, Desktop development with C++, matching MSVC and Windows SDK. Add C++ CMake tools as needed. Qt 5.15.19 Open Source can be [built from the official sources](../README.md#alternative-source-build).
+2. Let the developer supply the tools and paths, for example `.\sdk\Doctor.cmd -Kit C:\Qt\5.15.19\msvc_x64`.
+3. With approval, have the agent obtain only `Components` from `c++_win_qt_req`. Handle `Manual` separately.
 
-Run from the repository root. Choose a fresh destination for each build.
+## Select files
 
-```powershell
-.\sdk\Build.cmd -Example style-lab -SingleExe -Software -Output .local/my-lab
-```
-
-Run `.local/my-lab/app/style-lab.exe`. The app directory contains one native EXE. It has no Qt unpacking step or separate Visual C++ installation. It still uses Windows system APIs. Keep build files separate. Review [distribution obligations](NOTICE.md) before sharing the result.
-
-| Switches | Output |
-|---|---|
-| Default | Desktop shared Qt with app-local VC runtime and plugins |
-| `-Software` | Shared Qt with raster rendering |
-| `-SingleExe` | Static Desktop Qt and CRT, GPU APIs allowed |
-| `-SingleExe -Software` | Static software Qt and CRT, one EXE without graphics accelerator imports |
-
-Add `-Arch x86` for 32-bit targets. Default is x64. Examples are desktop, console, catalog, transfer, sqlite, tray, monitor, cpu, acceleration and style-lab. The acceleration example uses QImage in Software and can exercise D3D11 and WARP in Desktop.
-
-### Your own starter
+Sibling folders are detected automatically. For a different root set `$env:CPP_QT_WIN_REQ = 'D:\src\c++_win_qt_req'`. To use a remote source supply `-Source` with a trusted HTTPS raw file base at a reviewed commit or set `CPP_QT_WIN_REQ_URL`. Use direct file URLs without redirects. A GitHub pattern after publication is `https://raw.githubusercontent.com/OWNER/REPO/COMMIT` with real values.
 
 ```powershell
-.\sdk\Build.cmd -Template desktop -Output .local\words
-.\sdk\Build.cmd -Source .local\words\source -Target desktop -SingleExe -Software -Output .local\words-release
+.\sdk\Doctor.cmd -Arch x86 -Graphics Software -Linkage Static
+# Only after the repository option is chosen
+.\sdk\Setup.cmd -InstallMissing -Arch x86 -Graphics Software -Linkage Static
+# Independent examples for individual packages
+.\sdk\Setup.cmd -Component ninja
+.\sdk\Setup.cmd -Component cmake
+.\sdk\Setup.cmd -Component x64-software-static
+.\sdk\Setup.cmd -Component qtbase,qttools
 ```
 
-Edit `source` and use a fresh destination for each build. Desktop includes separate startup and scale tests for 100, 125, 150, 175 and 200 percent. Use `-Template console` for a CLI. Supply the actual CMake target and add -Smoke only for trusted apps implementing a bounded --smoke. Add -SQLite for shared SQLite. Preserve existing applications' build systems. The helper supports the supplied CTest starters and compatible derivatives. Check every external dependency. Embed immutable resources using .qrc. Keep user databases and preferences in writable data directories.
+`Setup.cmd` alone shows a plan. `-All -VerifyOnly` checks all local files without extracting. The installer checks size and SHA-256 against the skill lock before extraction and reuses valid cached files. An explicit `-Component` also supports preparing another machine.
 
-## Extract independently
+To choose a separate destination use `-Destination D:\QtSDK` then set `$env:CPP_QT_WIN_SDK = 'D:\QtSDK'` for later commands. The default is the discovered SDK including the companion's `sdk` folder, otherwise `%LOCALAPPDATA%\cpp_qt_win_skills\sdk`. See [copied skill commands](../skills/cpp-qt-windows-development/references/toolchain.md).
+
+If setup fails, stop automated installation. Report the reason and remaining items. Offer `c++_win_qt_req/README.md` and `.\sdk\Setup.ps1 -Component NAME` from that repository for manual use. Let the developer supply their own trusted tools and repeat the check. Investigate a mismatched hash or choose a fresh destination.
+
+## Build and verify
 
 ```powershell
-powershell -NoProfile -File sdk/Setup.ps1 -All -VerifyOnly
-powershell -NoProfile -File sdk/Setup.ps1 -Arch x64 -Graphics Software -Linkage Static
+.\sdk\Doctor.cmd -Arch x86 -Graphics Software -Linkage Static
+.\sdk\Build.cmd -Template desktop -Arch x86 -SingleExe -Software -Output .local\demo
 ```
 
-The first command checks 15 files by size and SHA-256. The second verifies archives, extracted files and qmake relocation. Use -All to install all variants locally. Reruns check previously extracted files and refuse to merge changed kits. Use -Destination to relocate the extraction, then -SdkRoot with build scripts. Individual skill scripts also accept CPP_QT_WIN_SDK or -Kit for an explicit prefix.
+Inspect `.local\demo\app`. Omit `-SingleExe -Software` for a normal DLL build. `QuickStart.cmd` expects x64 Software Static. `Build.cmd` never downloads packages. For an offline source rebuild prepare `qtbase,qttools`, review the Qt terms and use `Rebuild-Qt.ps1 -SourceCache DIR -Root SHORT_PATH -ConfirmLicense`. Check [distribution requirements](../skills/cpp-qt-windows-deployment/references/licensing.md).
 
-The packages directory contains kits and tools. Sources and the readable patch are in sources. See manifest.json and NOTICES.zip. Extracted tools and qt-5.15.19-r1 are local. Copy a complete checkout to another machine and configure a new build tree. Do not reuse stale CMake caches.
-
-Standalone skills prefer explicit `-Kit`, then `-SdkRoot`, `CPP_QT_WIN_SDK`, project or nearby `sdk` and finally `%LOCALAPPDATA%\cpp_qt_win_skills\sdk.json` with `{"root":"C:/Q/cpp_qt_win_skills/sdk"}`. An invalid explicit location fails. Set `CPP_QT_WIN_MSVC` in the process for a separate private tools folder. VM discovery is off by default. Use `-Details` for paths and `-IncludeVMs` for inventory.
-
-## Optional source rebuild
-
-After reviewing and accepting the Qt Open Source terms, use an unused short path without spaces or shell metacharacters. Provide tar with xz, MSVC with NMake, Windows SDK and Perl if required.
-
-```powershell
-powershell -NoProfile -File sdk/Rebuild-Qt.ps1 -Root .local/qt-src -Graphics Software -Linkage Static -ConfirmLicense
-```
-
-This uses local sources and NMake. Rebuilding Qt itself uses installed MSVC. Security changes and the selected Software patch are applied automatically to a fresh tree. Add -DebugAndRelease if debug libraries are needed. Scope is qtbase with windeployqt from qttools for shared kits. Quick, QML, SVG, OpenSSL, ICU and Qt translations require separate work. Keep every Qt module pinned to the same version and check its licence.
-
-## Software scope
-
-Qt Widgets, raster QPainter and QImage remain available. The Software kit disables OpenGL, ANGLE, Direct2D, Vulkan and D3D backends, including the D3D9 adapter probe. Check required and delayed imports, then exercise plugins. Windows itself, drivers, system composition and late third-party loads remain separate concerns. No machine-wide graphics settings are changed.
+Both Git trees exclude Microsoft files. An authorized private `c++_win_qt_req\sdk\ms` or `CPP_QT_WIN_MSVC` folder supports development without installing Visual Studio on the build PC. Windows system libraries remain necessary.

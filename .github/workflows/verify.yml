@@ -8,6 +8,10 @@ on:
         description: Build Qt 5.15.19 from source after accepting the Qt Open Source terms
         type: boolean
         default: false
+      packages_url:
+        description: Trusted raw HTTPS root of c++_win_qt_req at a reviewed commit for all_profiles
+        type: string
+        default: ''
       all_profiles:
         description: Exercise all eight packaged Qt profiles, deployment and Schannel
         type: boolean
@@ -43,10 +47,7 @@ jobs:
         run: |
           ./skills/cpp-qt-windows-development/scripts/Check-Environment.ps1
           ./tests/guest-runner.ps1
-          ./sdk/Setup.ps1 -All -VerifyOnly
-          ./sdk/Build.ps1 -Example desktop -SingleExe -Software -Output .local/desktop
-          ./tests/incremental.ps1 -Output .local/template
-          ./tests/tls/Test-Tls.ps1 -Kit sdk/qt-5.15.19-r1/x64-software-static -Arch x64 -Graphics Software -Linkage Static -Output .local/tls
+          ./tests/dependencies.ps1
           ./tests/discovery.ps1
   profiles:
     if: github.event_name == 'workflow_dispatch' && inputs.all_profiles
@@ -67,10 +68,19 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tests/requirements.txt
       - shell: powershell
+        env:
+          CPP_QT_WIN_REQ_URL: ${{ inputs.packages_url }}
         run: |
+          if ($env:CPP_QT_WIN_REQ_URL -notmatch '^https://') {throw 'Specify packages_url for the selected profiles'}
+          $env:CPP_QT_WIN_SDK=Join-Path $env:RUNNER_TEMP qt-sdk
           $profile=@{Arch='${{ matrix.arch }}';Graphics='${{ matrix.graphics }}';Linkage='${{ matrix.linkage }}'}
+          $key=($profile.Arch+'-'+$profile.Graphics+'-'+$profile.Linkage).ToLowerInvariant()
+          $kit=& ./sdk/Setup.ps1 -Component $key -Destination $env:CPP_QT_WIN_SDK
           ./tests/sdk.ps1 @profile -Output .local/matrix
-          $kit=& ./sdk/Setup.ps1 @profile
+          if ($key -eq 'x64-software-static') {
+            ./sdk/Build.ps1 -Example desktop -SingleExe -Software -Output .local/desktop
+            ./tests/incremental.ps1 -Output .local/template
+          }
           ./tests/tls/Test-Tls.ps1 @profile -Kit $kit -Output .local/https
   native:
     if: github.event_name == 'workflow_dispatch' && inputs.build_qt

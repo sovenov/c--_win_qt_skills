@@ -2,8 +2,39 @@
 
 Run scripts from this skill in a child Windows PowerShell 5.1 or pwsh process. Use a writable short scratch path and separate outputs per architecture, kit and configuration. Never change system PATH. Check-Environment.ps1 reads known install locations, PATH, QTDIR, QT51519_ROOT and optional -QtRoots. VM discovery is off unless -IncludeVMs or -ApprovedVM is supplied. Use -Details only for a local investigation. Add nonstandard roots explicitly. List visibility is neither proof of a guest OS nor permission. Only name user-approved guests with -ApprovedVM. No VM is required.
 
+## Check first and let the developer choose
+
+Default to a read-only inventory in a trusted working tree. For a particular task choose the same flags on every command. This example uses a standalone software executable. Omit the flags for x64 Desktop Shared.
+
 ```powershell
-powershell -NoProfile -File scripts/Check-Environment.ps1
+$profile = @{ Arch='x64'; Graphics='Software'; Linkage='Static' }
+$report = & ./scripts/Check-Environment.ps1 @profile | ConvertFrom-Json
+$report.Requirements
+```
+
+Check `Ready`, `Missing`, `Components` and `Manual`. The report checks local files, release profile, CMake with CTest, Ninja, matching MSVC and Windows SDK. Validate the actual compiler and qmake on build. For existing projects include their declared modules, tools and architecture. A static review, gallery or script-only task does not require a build kit. For example only ask about Inno Setup for an installer. Never install all detected optional tools.
+
+If ready, proceed without downloading or extracting anything. Otherwise report the gaps and offer these choices in the user's language.
+
+1. Standard setup through Visual Studio Installer (Community or Build Tools), Desktop development with C++, required toolset and Windows SDK. Select C++ CMake tools if missing. Use official Qt 5.15.19 Open Source sources if the matching kit is unavailable.
+2. The developer installs or provides missing dependencies using their preferred sources. Accept a prefix via `-Kit` or a prepared SDK via `-SdkRoot`. Check again.
+3. With the developer's selection, install only the missing named packages from `c++_win_qt_req`. Look for the sibling checkout or `CPP_QT_WIN_REQ` pointing at its root. For remote access use an approved raw HTTPS repository root pinned to a revision via `-Source` or `CPP_QT_WIN_REQ_URL`. Never guess a mirror. Use the lock in `assets/dependencies.json`. No remote script execution, full clone, administrator access or persistent PATH edits are needed.
+
+```powershell
+# Run only after option 3 is selected. From the single copied skill folder.
+if ($report.Requirements.Components.Count) {
+    & ./scripts/Install-Dependencies.ps1 -Component $report.Requirements.Components
+}
+& ./scripts/Check-Environment.ps1 @profile
+```
+
+For a nonstandard destination pass `-Destination` then set `$env:CPP_QT_WIN_SDK` to that folder in the current session. The default for remote setup is `%LOCALAPPDATA%\cpp_qt_win_skills\sdk` when no SDK is selected. A local companion checkout can also be used in place. Use `-Component ninja` for Ninja alone or `-Component qtbase,qttools` for the two original source archives. Select the reviewed companion revision matching the lock. Never replace a mismatched cached file automatically.
+
+When a source or package fails, show the failing name, remaining dependencies and reason. Stop automated setup. Point to `c++_win_qt_req/README.md`, its `sdk/manifest.json` and `sdk/Setup.ps1 -Component NAME` for manual installation. The developer may use their own source or standard installers. Public packages exclude MSVC and Windows SDK. Use licensed installed tools or an authorized private folder, then recheck. Never substitute an available Qt version.
+
+## Optional official source build
+
+```powershell
 powershell -NoProfile -File scripts/Build-Qt.ps1 -Root .local/q -FetchOnly
 # After reviewing the Open Source terms and selecting that licence
 powershell -NoProfile -File scripts/Build-Qt.ps1 -Root .local/q -ConfirmLicense -Jobs 4
@@ -28,7 +59,7 @@ Run `Get-ExecutionPolicy -List` when Windows PowerShell blocks scripts. Respect 
 
 ## Offline SDK and optional profiles
 
-Look for an explicit -Kit first. Otherwise use -SdkRoot, CPP_QT_WIN_SDK then project sdk, the copy next to the skill and finally %LOCALAPPDATA%/cpp_qt_win_skills/sdk.json (field root, absolute path). Honor an explicit missing location and report the problem. For a copied skill set CPP_QT_WIN_SDK to the full SDK path in the current process. Check-Environment.ps1 reports declared and extracted kits. Use a trusted checkout and verify sdk/Setup.ps1 -All -VerifyOnly, then run sdk/Setup.ps1 with the chosen -Arch, -Linkage and -Graphics. The SDK includes MSVC v143 Release Qt kits for x64 and x86, CMake, CTest and Ninja. Use the private edition with MSVC v143 and Windows SDK in sdk/ms or install both on the developer PC. Do not distribute Microsoft tools in a public repository. No network is required. Each skill also works without this SDK.
+An explicit `-Kit` or `-SdkRoot` takes precedence. Check `CPP_QT_WIN_SDK`, project sdk, an SDK next to the skill, `%LOCALAPPDATA%/cpp_qt_win_skills/sdk.json` (absolute field `root`), the local SDK cache and the companion checkout. Honor an explicit missing location. Check independent installations via `QT51519_ROOT`, `QTDIR`, PATH or `-QtRoots` and pass the verified exact prefix to `-Kit`. In a full skills checkout `sdk/Doctor.cmd` diagnoses and `sdk/Setup.cmd -InstallMissing` implements the approved repository choice. A single copied skill contains all required scripts and the checksum lock. Public kits target Release with v143. A developer using v142 needs a compatible separate kit.
 
 | Request | Build and stage selections |
 |---|---|
