@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.21)
+project(DesktopApp LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20 CACHE STRING "C++ standard")
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+include(CTest)
+include(Kit.cmake)
+require_qt(Gui)
+require_qt(Widgets)
+
+function(link_widgets target)
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(${target} PRIVATE Qt5::Widgets)
+    if(APP_STATIC_QT AND WIN32)
+        qt5_import_plugins(${target} INCLUDE_BY_TYPE platforms Qt5::QWindowsIntegrationPlugin)
+    endif()
+endfunction()
+
+add_executable(desktop WIN32 src/main.cpp src/window.h)
+link_widgets(desktop)
+
+if(BUILD_TESTING)
+    add_executable(window_test tests/window.cpp src/window.h)
+    link_widgets(window_test)
+    add_test(NAME startup COMMAND window_test)
+    # QT_FONT_DPI exercises screen-factor rounding, unlike the global multiplier.
+    foreach(dpi IN ITEMS 96 120 144 168 192)
+        add_test(NAME dpi_${dpi} COMMAND window_test ${dpi})
+        set_tests_properties(dpi_${dpi} PROPERTIES TIMEOUT 20 ENVIRONMENT
+            "QT_FONT_DPI=${dpi};QT_SCALE_FACTOR=1;QT_SCREEN_SCALE_FACTORS=;QT_SCALE_FACTOR_ROUNDING_POLICY=;QT_ENABLE_HIGHDPI_SCALING=1;QT_USE_PHYSICAL_DPI=0")
+    endforeach()
+endif()

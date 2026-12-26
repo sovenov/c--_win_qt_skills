@@ -18,3 +18,37 @@ python tests/evaluation/bench.py report .local/new-study
 Первая команда создаёт 144 назначения. Передавайте в каждый новый контекст только текст одного задания, одинаковые исходные данные и разрешённые скиллы. Изолируйте контроль от глобальных навыков. Не передавайте модели эталон, критерии и таблицу назначений. Отдельно проверяйте автоматический выбор и явный вызов. После проверки безопасности кода запустите реальные тесты на одинаковом окружении.
 
 Оценщик заполняет review.csv без знания группы. Оценки 0, 1 и 2 соответствуют невыполненному, частичному и полному результату. Считайте дефекты по воспроизведённым случаям. Время и токены вносите только при фактическом измерении. Оставляйте недоступные значения пустыми. Вторая команда считает средние лишь для заданий, где есть все три результата по данному критерию. Пилот описан в [отчёте](../../docs/verification.ru.md).
+
+## Offline text comparison · 0.3.0
+
+[Results and limitations](results-0.3.0.md) · [Результаты и ограничения](results-0.3.0.ru.md)
+
+Check the recorded numbers without models or private files. Проверка результатов без моделей и закрытых файлов
+
+```powershell
+python -B -m unittest discover -s tests/evaluation -v
+```
+
+For the same text-only experiment, point `$server` at a trusted local llama-server executable, `$solver` and `$reviewer` at different local GGUF files. The backend's native libraries must be on this process's PATH. Use an unused directory under .local and keep it private. There is no download or installation step.
+
+```powershell
+python -B tests/evaluation/local_trials.py .local/text-study --snapshot skills --server "$server" --model "$solver"
+# Review submissions manually, build only safe sources and record verified observations before scoring.
+python -B tests/evaluation/local_review.py .local/text-study --server "$server" --model "$reviewer"
+python -B tests/evaluation/local_results.py .local/text-study
+python -B tests/evaluation/bench.py report .local/text-study
+# Optional separate triplet with a 4096-token response budget, preserving the original observations.
+python -B tests/evaluation/local_trials.py .local/long-lines --lines-from .local/text-study --server "$server" --model "$solver"
+```
+
+1. The first command freezes entries and reference hashes, creates the scheduled folders, copies the permitted skills and starts a disposable authenticated loopback server. The solver chooses guides and optional references from a menu. A fresh context receives the prompt and chosen material. Neither model has file, tool or shell access. Omit `--snapshot` only to resume an interrupted collection with identical settings and files.
+2. None of these commands runs a generated program. For case 02 manually review the entire source and build each safe submission without edits. Use a trusted build command, never generated build instructions. For a failed build save `{"built":false}` in the corresponding trial's `observed.json`. For a successful one use the trusted grader above and save `{"built":true,"checks":{...}}` with the 13 test names mapped to their boolean `passed` values. Keep diagnostics locally. Omit unavailable measurements.
+3. Stop the solver before scoring. The second command sends the independent reviewer the task, rubric, selected dimensions, answer and test status. Discovery choices and group labels are excluded. The third command joins completed scores with the key and regenerates review.csv, scores.csv and summary.json. It overwrites review.csv. Use a separate directory for a manual study. Only anonymized figures belong in version control.
+
+## Локальное сравнение текстовых ответов
+
+Укажите проверенный локальный llama-server в `$server`, две разные локальные модели GGUF в `$solver` и `$reviewer`. Добавьте библиотеки сервера в PATH текущего процесса. В командах выше используйте новую папку в .local. Первая команда копирует назначенные навыки, запускает временный сервер на 127.0.0.1, проводит выбор и получает ответы. Модели не видят файловую систему и не запускают команды. Для продолжения прерванной серии с теми же параметрами опустите `--snapshot`.
+
+До оценки проверьте безопасность исходников задания 02 вручную. Соберите безопасный код без изменений доверенной командой. При ошибке сборки запишите `{"built":false}` в observed.json соответствующего испытания. При успехе запустите проверяющую программу и в `{"built":true,"checks":{...}}` перечислите все 13 имён проверок и значения passed. Если данных нет, пропустите файл. Команды не запускают сгенерированные программы.
+
+После остановки первой модели запустите вторую команду. Оценщик видит задание, критерии, ответ и проверенные результаты. Затем третья команда объединяет баллы с группами, заново создаёт review.csv, scores.csv и summary.json. Ручные оценки храните отдельно. В Git добавляйте только обезличенные результаты. Последняя команда по желанию повторяет только задание 02 для трёх групп в отдельном каталоге с лимитом 4096 токенов.

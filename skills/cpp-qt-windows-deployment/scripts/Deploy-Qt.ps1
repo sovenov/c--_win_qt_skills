@@ -7,8 +7,8 @@ param([string]$Kit,[string]$SdkRoot,[Parameter(Mandatory)][string]$Exe,
       [switch]$AppLocalCRT,[switch]$SystemCRT,[switch]$SQLite)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
-Set-QtToolchain $Arch $Toolset
 $Kit=Resolve-QtPrefix $Kit $SdkRoot $Arch $Graphics $Linkage
+Set-QtToolchain $Arch $Toolset $Kit
 Assert-QtKit $Kit $Arch $Toolset $Linkage $Graphics
 if ($AppLocalCRT -and $SystemCRT) {throw 'Choose one runtime deployment method'}
 $env:Path="$Kit\bin;$env:Path"
@@ -27,6 +27,7 @@ if ($Linkage -eq 'Static') {
     return
 }
 $options=@('--release','--no-compiler-runtime','--dir',$dir)
+if (!(Test-Path -LiteralPath "$Kit/translations")) {$options+='--no-translations'}
 if ($Graphics -eq 'Software') {
     # Qt 5 deployment otherwise infers ANGLE when QtGui has no opengl32 import.
     $options+=@('--no-angle','--no-opengl-sw','--no-system-d3d-compiler')

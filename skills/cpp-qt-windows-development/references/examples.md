@@ -1,5 +1,7 @@
 # Starter projects
 
+Use `scripts/New-QtProject.ps1 -Template desktop -Destination APP` for production work or choose `-Template console`. Both have clean entry points with tests run by CTest. Use `sdk/Build.cmd -Template desktop -Output .local/first` to create sources, run tests and stage a fresh build. Templates do not accept --smoke. Reserve that option for reviewed examples.
+
 In a new destination use `powershell -File scripts/New-QtProject.ps1 -Example desktop -Destination .local/words` and pass that source to Build-Project.ps1. You can also build assets/examples as one suite. Each program accepts --smoke for a bounded check. Run a normal interactive session too.
 
 | Folder | Exercise |

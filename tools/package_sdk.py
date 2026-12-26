@@ -10,6 +10,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "5.15.19"
+REVISION = "2026.12-r1"
+SECURITY = ROOT/"skills/cpp-qt-windows-development/assets/security"
 QT = {
     "qtbase": "51e91c73abacab81e64efd01bf95794e79c0e605ad80947a024769f0dd620a32",
     "qttools": "2694af886130d63b8a42bcd138f4035fd8108273ebd16781f87300da352f1aa6",
@@ -88,6 +90,18 @@ def qt_kit(z, profile, base):
         not meta["compiler"].startswith("14.4") or any(meta["sha256"][x] != QT[x] for x in QT)):
         raise ValueError("Kit metadata mismatch: "+profile)
     meta.pop("prefix",None)
+    series = json.loads((SECURITY/"series.json").read_bytes())
+    expected = dict(revision=REVISION,series=digest((SECURITY/"series.json").read_bytes()),
+                    patch=digest((SECURITY/"qtbase.patch").read_bytes()),
+                    applied=[v["id"] for v in series["applied"]])
+    if (meta.get("security") != expected or meta.get("tls") != "schannel"
+            or "-schannel" not in meta["options"] or series["patch"] != expected["patch"]):
+        raise ValueError("Security or Schannel metadata mismatch: "+profile)
+    for file in series["files"]:
+        pinned(build/"qtbase"/file["path"], file["after"])
+    features=(kit/"include/QtNetwork/qtnetwork-config.h").read_text(encoding="utf-8").splitlines()
+    if not all("#define QT_FEATURE_"+name+" 1" in features for name in ("ssl","schannel")):
+        raise ValueError("Qt Network TLS disabled: "+profile)
     meta.update(linkage=linkage.capitalize(), graphics=graphics.capitalize())
     if graphics == "software":
         for file, sha in meta["patch"].items():
@@ -124,18 +138,28 @@ def build_sdk(base, cache, sdk, profiles, update=False):
     sdk.mkdir(parents=True,exist_ok=True)
     (sdk/"packages").mkdir(exist_ok=True)
     (sdk/"sources").mkdir(exist_ok=True)
-    index = {"version":VERSION,"edition":"OpenSource","toolset":"v143","files":{}}
+    index = {"version":VERSION,"edition":"OpenSource","toolset":"v143","revision":REVISION,"tls":"schannel","files":{}}
     manifest = sdk/"manifest.json"
     if manifest.exists():
         previous=json.loads(manifest.read_text(encoding="utf-8"))
         if previous["version"]!=VERSION:
             raise ValueError("Use a separate SDK folder")
-        index["files"].update(previous["files"])
+        if previous.get("revision") != REVISION:
+            if not update or set(profiles)!=set(PROFILES):
+                raise ValueError("A security revision requires rebuilding the whole matrix")
+            index["files"].update({k:v for k,v in previous["files"].items() if k not in PROFILES})
+        else:
+            index["files"].update(previous["files"])
     def remember(key, path):
         if path.stat().st_size >= 100 * 1024 ** 2:
             raise ValueError("Review oversized file "+path.name)
         index["files"][key]=dict(path=path.relative_to(sdk).as_posix(),sha256=digest(path.read_bytes()),bytes=path.stat().st_size)
         print(key, path.stat().st_size, flush=True)
+    (sdk/"security").mkdir(exist_ok=True)
+    for key,name in (("series","series.json"),("security","qtbase.patch")):
+        target=sdk/"security"/name
+        target.write_bytes((SECURITY/name).read_bytes())
+        remember(key,target)
     for key,sha in QT.items():
         target=sdk/"sources"/f"{key}-everywhere-opensource-src-{VERSION}.tar.xz"
         if not target.exists():

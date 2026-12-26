@@ -1,4 +1,5 @@
 #include "kit.h"
+#include "dpi.h"
 #include <QtWidgets>
 #include <windows.h>
 
@@ -8,6 +9,7 @@ static quint64 ticks(FILETIME time) {
 
 int main(int argc, char **argv) {
     if (!kitMatches()) return 10;
+    configureQtDpi();
     QApplication app(argc,argv);
     QWidget window;
     window.setWindowTitle("System monitor");

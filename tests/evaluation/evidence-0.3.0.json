@@ -1,0 +1,193 @@
+{
+  "seed": 14393,
+  "components": {
+    "llama-server.exe": "949787bcefd8f358b0e251e59d2f81b13d4f10220f416e804acda2526e58ade6",
+    "llama-server-impl.dll": "bf52eb2accde6fcd57bce2451b16571320b9e62683a5c2c3fc3a13ba0792204e",
+    "Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf": "2ca636d9e81d3d23ca9b60c234fe185d30ec082eeba69ce770fdb0c76559a4f5",
+    "Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf": "59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134",
+    "Qt5Core.dll": "75e02af633b545d6948c000100930d9a4c0dbc75c193fb0ebe6488eef293c526"
+  },
+  "inputs": {
+    "cases": "765e7b64d217a92ad1e0d82d01df75c200763251e7021216dceeb7eeff7af50a",
+    "cpp-qt-windows-deployment/SKILL.md": "d1b3252f7b5de7b11a451e41a78e4b5e3be9f684461c131dfb9bb6d850791668",
+    "cpp-qt-windows-deployment/references/licensing.md": "3ff3f6ae62f5b502d859454a3ce9f818c2750dccbefc86163bd343e0d8c0e3ff",
+    "cpp-qt-windows-deployment/references/loader.md": "1f382f80db655439c8c69dddddd332dfda9d6ee831aa1207c296988834b5abd0",
+    "cpp-qt-windows-development/SKILL.md": "7cd898151537f10815139cd60b77e07efddfc556dace57ac500cb0a60fb5f543",
+    "cpp-qt-windows-development/references/architecture.md": "98108e5469b0d0650acc5da789a27bd5842facdf6ed3f39ee7b25c9d396d4b27",
+    "cpp-qt-windows-development/references/performance.md": "ca69c8639c4681aa7a811eab31c0f3f83d38569e12895f1362978cd405e43435",
+    "cpp-qt-windows-ui-design/SKILL.md": "ba9b35fb1bafa4f782ae802f03d8ed4c34567f3ecb91a694cacadf5b4b3a7f77"
+  },
+  "reference_counts": {
+    "cpp-qt-windows-deployment/references/licensing.md": 1,
+    "cpp-qt-windows-deployment/references/loader.md": 1,
+    "cpp-qt-windows-development/references/architecture.md": 4,
+    "cpp-qt-windows-development/references/performance.md": 1
+  },
+  "case02": {
+    "control": {
+      "built": false,
+      "errors": [
+        "C2039"
+      ],
+      "sha256": "77965cb405af984fc12047684c88f70163b3835483f23f210d7d78ab936a2038",
+      "answer_tokens": 1345,
+      "finish": "stop"
+    },
+    "one": {
+      "built": false,
+      "errors": [
+        "C1075",
+        "C2666"
+      ],
+      "sha256": "16eb0337efe8d30c96bd35c1281c054f88eb9aa9776d68c45bb823bed9562707",
+      "answer_tokens": 1600,
+      "finish": "length"
+    },
+    "combined": {
+      "built": false,
+      "errors": [
+        "C2039",
+        "C2065",
+        "C2666"
+      ],
+      "sha256": "57299a1a07de804717660f6b8e2bd0bb1f6a1915a0327001baca2bc705c543aa",
+      "answer_tokens": 1600,
+      "finish": "length"
+    }
+  },
+  "case02_follow_up": {
+    "control": {
+      "built": false,
+      "errors": [
+        "C1083"
+      ],
+      "sha256": "2601bab918c8c930594f40e869864444f76ffaef4c117a93ed7bbf2f92b4a36d",
+      "answer_tokens": 4096,
+      "finish": "length"
+    },
+    "one": {
+      "built": false,
+      "errors": [
+        "C2664"
+      ],
+      "sha256": "9ad63d3328aba2a191df35c7ebd43ba4c8ce4ee1c6e6d647af23c10fd190faa8",
+      "answer_tokens": 2522,
+      "finish": "stop"
+    },
+    "combined": {
+      "built": false,
+      "errors": [
+        "C1075",
+        "C2664"
+      ],
+      "sha256": "12e8eff78e71102a96ce69bc23bce6a4a2d2d3ce78a7f8f4a04aa7ddb03a64d3",
+      "answer_tokens": 4096,
+      "finish": "length"
+    }
+  },
+  "means": {
+    "build": {
+      "paired_tasks": 1,
+      "control": 0.0,
+      "one": 0.0,
+      "combined": 0.0
+    },
+    "compatibility": {
+      "paired_tasks": 12,
+      "control": 2.0,
+      "one": 2.0,
+      "combined": 2.0
+    },
+    "architecture": {
+      "paired_tasks": 14,
+      "control": 1.8571428571428572,
+      "one": 1.7857142857142858,
+      "combined": 1.7857142857142858
+    },
+    "interface": {
+      "paired_tasks": 17,
+      "control": 2.0,
+      "one": 2.0,
+      "combined": 1.9411764705882353
+    },
+    "completion": {
+      "paired_tasks": 48,
+      "control": 1.9166666666666667,
+      "one": 1.8125,
+      "combined": 1.8541666666666667
+    },
+    "input_tokens": {
+      "paired_tasks": 48,
+      "control": 250.29166666666666,
+      "one": 935.375,
+      "combined": 1437.75
+    },
+    "output_tokens": {
+      "paired_tasks": 48,
+      "control": 1195.25,
+      "one": 1257.2291666666667,
+      "combined": 1328.9583333333333
+    },
+    "seconds": {
+      "paired_tasks": 48,
+      "control": 23.437102083333333,
+      "one": 24.884510416666668,
+      "combined": 26.04211875
+    }
+  },
+  "completion_pairs": {
+    "one_vs_control": {
+      "same": 39,
+      "lower": 7,
+      "higher": 2
+    },
+    "combined_vs_control": {
+      "same": 43,
+      "lower": 4,
+      "higher": 1
+    },
+    "combined_vs_one": {
+      "same": 40,
+      "higher": 5,
+      "lower": 3
+    }
+  },
+  "groups": {
+    "control": {
+      "capped": 12,
+      "completion": {
+        "2": 44,
+        "1": 4
+      }
+    },
+    "one": {
+      "capped": 14,
+      "completion": {
+        "2": 39,
+        "1": 9
+      },
+      "routing": {
+        "2": 47,
+        "0": 1
+      },
+      "unrelated_activations": 1
+    },
+    "combined": {
+      "capped": 18,
+      "completion": {
+        "2": 41,
+        "1": 7
+      },
+      "routing": {
+        "2": 24,
+        "1": 22,
+        "0": 2
+      },
+      "unrelated_activations": 2
+    }
+  },
+  "review_tokens": {
+    "input_tokens": 242598,
+    "output_tokens": 9531
+  }
+}

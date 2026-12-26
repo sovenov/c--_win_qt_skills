@@ -13,6 +13,7 @@ param(
 $ErrorActionPreference='Stop'
 if ($FinishPlugins -and (!$Resume -or $Graphics -ne 'Software')) {throw 'Use -FinishPlugins only after a completed Software base installation with -Resume'}
 . "$PSScriptRoot/Toolchain.ps1"
+. "$PSScriptRoot/Security.ps1"
 $Root=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Root)
 if ($Root -match '[\s!%&\^()|"]') {throw 'Choose a short Qt build path without spaces or shell metacharacters'}
 $cache="$Root\cache"
@@ -46,8 +47,8 @@ foreach ($m in $hashes.Keys) {
 }
 if ($FetchOnly) {return}
 if (!$ConfirmLicense) {throw 'Review the Qt Open Source terms before using -ConfirmLicense'}
-Set-QtToolchain $Arch $Toolset
-$options=@('-platform','win32-msvc','-opensource','-confirm-license',"-$cfg",'-nomake','examples','-nomake','tests','-sql-sqlite','-qt-sqlite','-no-icu','-no-openssl','-mp')
+Set-QtToolchain $Arch $Toolset -Installed
+$options=@('-platform','win32-msvc','-opensource','-confirm-license',"-$cfg",'-nomake','examples','-nomake','tests','-sql-sqlite','-qt-sqlite','-no-icu','-no-openssl','-schannel','-mp')
 if ($Linkage -eq 'Static') {$options+=@('-static','-static-runtime')} else {$options+='-shared'}
 if ($Graphics -eq 'Software') {
     $options+=@('-no-opengl','-no-angle','-no-vulkan','-no-direct2d','-no-feature-dxgi','-no-feature-direct3d9')
@@ -55,6 +56,8 @@ if ($Graphics -eq 'Software') {
 if (Test-Path -LiteralPath $work) {
     if (!$Resume -or !(Test-Path -LiteralPath "$work\recipe.json")) {throw 'Choose an unused root or -Resume your own interrupted build'}
     $saved=Get-Content -LiteralPath "$work\recipe.json" -Raw | ConvertFrom-Json
+    $security=Set-QtSecuritySeries "$work\qtbase" -VerifyOnly
+    if ($saved.security.series -ne $security.series) {throw 'Changed patch series. Use a fresh root'}
     if (($saved.graphics -and $saved.graphics -ne $Graphics) -or ($saved.linkage -and $saved.linkage -ne $Linkage) -or
         ($saved.options -and ($saved.options -join ' ') -ne ($options -join ' '))) {throw 'Changed configuration. Use a fresh root'}
     if ($saved.compiler -ne $env:VCToolsVersion -or $saved.sdk -ne $env:WindowsSDKVersion -or $saved.prefix -ne $prefix) {throw 'Changed toolchain or prefix. Use a fresh root'}
@@ -66,6 +69,7 @@ if (Test-Path -LiteralPath $work) {
         Invoke-Checked tar.exe @('-xf',"$cache\$m-everywhere-opensource-src-5.15.19.tar.xz",'-C',$src,'--strip-components','1')
     }
     if (!$UseNMake) {Expand-Archive -LiteralPath "$cache\jom_1_1_4.zip" -DestinationPath "$work\jom"}
+    $security=Set-QtSecuritySeries "$work\qtbase"
     $patch=$null
     if ($Graphics -eq 'Software') {
         # Qt 5.15.19 enables the Windows QRhi D3D11 backend even without OpenGL.
@@ -82,7 +86,7 @@ if (Test-Path -LiteralPath $work) {
         [IO.File]::WriteAllText($cpp,[IO.File]::ReadAllText($cpp,$enc).Replace('#ifdef Q_OS_WIN','#if 0 // cpp_qt_win_skills software build, QRhi D3D11 disabled'),$enc)
         $patch=[ordered]@{'rhi.pri'=(Get-FileHash -LiteralPath $pri).Hash;'qrhi.cpp'=(Get-FileHash -LiteralPath $cpp).Hash}
     }
-    [ordered]@{version='5.15.19';edition='OpenSource';compiler=$env:VCToolsVersion;sdk=$env:WindowsSDKVersion;prefix=$prefix;arch=$Arch;sha256=$hashes;graphics=$Graphics;linkage=$Linkage;options=$options;patch=$patch} | ConvertTo-Json -Depth 4 | Set-Content "$work\recipe.json" -Encoding UTF8
+    [ordered]@{version='5.15.19';edition='OpenSource';compiler=$env:VCToolsVersion;sdk=$env:WindowsSDKVersion;prefix=$prefix;arch=$Arch;sha256=$hashes;graphics=$Graphics;linkage=$Linkage;options=$options;patch=$patch;security=$security;tls='schannel'} | ConvertTo-Json -Depth 5 | Set-Content "$work\recipe.json" -Encoding UTF8
 }
 if (!$UseNMake) {$env:Path="$work\jom;$env:Path"}
 if (!(Get-Command perl.exe -ErrorAction SilentlyContinue)) {

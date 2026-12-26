@@ -1,4 +1,5 @@
 # Use this file in a child PowerShell process. No user or machine variables change.
+. "$PSScriptRoot/Portable.ps1"
 function Get-VisualToolsets {
     $vswhere = (Get-Command vswhere.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (!$vswhere -and ${env:ProgramFiles(x86)}) {
@@ -11,8 +12,18 @@ function Get-VisualToolsets {
         }
     }
 }
-function Set-QtToolchain([string]$Arch,[string]$Toolset) {
+function Set-QtToolchain([string]$Arch,[string]$Toolset,[string]$Kit,[switch]$Installed) {
     if ($Arch -notin 'x64','x86' -or $Toolset -notin 'v143','v142') {throw 'Expected x64/x86 and v143/v142'}
+    if (!$Installed -and $Toolset -eq 'v143') {
+        $ms=$env:CPP_QT_WIN_MSVC
+        if (!$ms -and $Kit -and (Test-Path -LiteralPath "$Kit/../../ms")) {
+            $ms=[IO.Path]::GetFullPath("$Kit/../../ms")
+        }
+        if ($ms) {
+            Enable-PortableMsvc $ms $Arch
+            return
+        }
+    }
     $match = if ($Toolset -eq 'v143') {'^14\.[34]\d\.'} else {'^14\.2\d\.'}
     $vc = Get-VisualToolsets | Where-Object { $_.Version -match $match } | Sort-Object { [version]$_.Version } -Descending | Select-Object -First 1
     if (!$vc) {throw "Missing $Toolset. Install the corresponding MSVC tools or use a prepared build host."}
@@ -39,10 +50,10 @@ function Resolve-QtPrefix([string]$Kit,[string]$SdkRoot,[string]$Arch,[string]$G
         if ($SdkRoot) {throw 'Choose either -Kit or -SdkRoot'}
         return (Resolve-Path -LiteralPath $Kit).ProviderPath
     }
-    if (!$SdkRoot) {$SdkRoot=$env:CPP_QT_WIN_SDK}
-    if (!$SdkRoot) {$SdkRoot=Join-Path $PSScriptRoot '../../../sdk'}
+    $SdkRoot=Find-QtSdk $SdkRoot
+    $folderName=Get-QtKitDirectory (Get-Content -LiteralPath "$SdkRoot/manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json)
     $name=("$Arch-$Graphics-$Linkage").ToLowerInvariant()
-    $folder=Join-Path $SdkRoot "qt-5.15.19/$name"
+    $folder=Join-Path $SdkRoot "$folderName/$name"
     if (!(Test-Path -LiteralPath "$folder/qt-build.json" -PathType Leaf)) {
         throw "Missing exact Qt 5.15.19 Open Source $name. Use sdk/Setup.ps1 -Arch $Arch -Graphics $Graphics -Linkage $Linkage or supply -Kit."
     }

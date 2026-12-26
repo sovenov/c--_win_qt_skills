@@ -11,8 +11,9 @@ param([Parameter(Mandatory)][string]$Source,
       [ValidateRange(1,64)][int]$Jobs=4)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
-Set-QtToolchain $Arch $Toolset
+if (!$Kit) {$SdkRoot=Find-QtSdk $SdkRoot $Source}
 $env:QT51519_ROOT=Resolve-QtPrefix $Kit $SdkRoot $Arch $Graphics $Linkage
+Set-QtToolchain $Arch $Toolset $env:QT51519_ROOT
 Assert-QtKit $env:QT51519_ROOT $Arch $Toolset $Linkage $Graphics
 Enable-QtBuildTools $env:QT51519_ROOT
 $env:Path="$env:QT51519_ROOT\bin;$env:Path"

@@ -76,8 +76,19 @@ def draft(stage, source, output, component, archive=None, recipe=None):
             raise ValueError('Review the kit recipe')
         build.pop('prefix',None)  # Do not publish a local account path.
         (output/'recipe.json').write_text(json.dumps(build,indent=2),encoding='utf-8')
-        for script in ('Build-Qt.ps1','Toolchain.ps1'):
-            shutil.copyfile(Path(__file__).with_name(script), output/script)
+        series = Path(__file__).resolve().parents[1]/'assets/security'
+        expected = build.get('security', {})
+        if (expected.get('series') == hashlib.sha256((series/'series.json').read_bytes()).hexdigest()
+                and expected.get('patch') == hashlib.sha256((series/'qtbase.patch').read_bytes()).hexdigest()):
+            scripts = output/'scripts'
+            scripts.mkdir()
+            for script in ('Build-Qt.ps1','Toolchain.ps1','Portable.ps1','Security.ps1'):
+                shutil.copyfile(Path(__file__).with_name(script), scripts/script)
+            shutil.copytree(series, output/'assets/security')
+            lines.append('Qt source changes: assets/security/series.json and qtbase.patch. '
+                         'See scripts/Build-Qt.ps1 for the Software-specific changes.')
+        else:
+            todo.append('Supply the matching historical build scripts and exact patches for this recipe')
     (output/'THIRD_PARTY_NOTICES.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     result = dict(status='review',inventory=inventory,candidates=candidates,selected=sorted(selected),todo=todo)
     (output/'dependencies.json').write_text(json.dumps(result,indent=2),encoding='utf-8')

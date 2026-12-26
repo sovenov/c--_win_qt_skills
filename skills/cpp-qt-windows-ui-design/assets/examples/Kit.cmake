@@ -95,13 +95,5 @@ function(sample name)
     endif()
 endfunction()
 
-# Keep the raw localized cl /showIncludes bytes. A recoded prefix loses header edges.
-if(MSVC AND CMAKE_GENERATOR MATCHES "^Ninja")
-  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/dep_probe.h" "")
-  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/dep_probe.cpp" "#include \"dep_probe.h\"\n")
-  execute_process(COMMAND "${CMAKE_CXX_COMPILER}" /nologo /Zs /showIncludes "${CMAKE_CURRENT_BINARY_DIR}/dep_probe.cpp"
-     OUTPUT_VARIABLE cl_output ENCODING NONE RESULT_VARIABLE result)
-  if(result EQUAL 0 AND cl_output MATCHES "(^|\n)([^:\n][^:\n]+:[^:\n]*[^: \n][^: \n]:?[ \t]+)([A-Za-z]:\\\\|\\./|\\.\\\\|/)")
-    set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_2}")
-  endif()
-endif()
+# CMake probes the localized /showIncludes prefix and encodes it for Ninja.
+# Feeding raw console bytes back as UTF-8 can prevent rules.ninja generation.

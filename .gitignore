@@ -33,6 +33,9 @@
 
 /output/playwright/
 /sdk/qt-5.15.19/
+/sdk/qt-5.15.19-r1/
+/sdk/ms/
+/sdk/.ms-*/
 /sdk/tools/
 /sdk/.extract-*/
 !/sdk/packages/tools.zip

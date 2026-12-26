@@ -1,6 +1,6 @@
 # cpp_qt_win_skills
 
-[English](README.md) · [Галерея](index.html) · [Результаты испытаний](docs/sdk-verification.ru.md) · [История](CHANGELOG.ru.md) · [План](DEVELOPMENT_PLAN.md)
+[English](README.md) · [Галерея](index.html) · [Результаты испытаний](docs/verification-0.3.0.ru.md) · [История](CHANGELOG.ru.md) · [План](DEVELOPMENT_PLAN.md)
 
 Три самостоятельных скилла для разработки приложений Windows на C++ и Qt в Codex, Claude Code и других агентах с поддержкой SKILL.md.
 
@@ -14,17 +14,19 @@
 
 По умолчанию выбраны C++20, Qt Widgets, динамическая линковка, MSVC v143, CMake, Ninja и x64. Есть варианты C++17, v142 и x86. Нижняя цель — Windows 10 Enterprise LTSB 2016, версия 1607, сборка 14393. Работа продолжается и без ВМ. [Официальная матрица Qt](https://doc.qt.io/archives/qt-5.15/windows.html) и [результаты конкретных запусков](docs/verification.ru.md) приведены отдельно.
 
-## Собрать без интернета
+## Начать работу с 0.3.0
 
-В полном репозитории есть [готовый SDK](sdk/README.ru.md) для x64 и x86. Установите на машине разработчика MSVC v143 с инструментами x64/x86 и Windows SDK, если их ещё нет. CMake, CTest, Ninja, Qt и исходные архивы уже включены. Откройте PowerShell в корне проекта.
+Для личного комплекта с `sdk/ms` распакуйте ZIP на локальный диск Windows x64 в короткий путь, например `C:\Q`. Запустите `sdk\QuickStart.cmd`. Скрипт соберёт, проверит и откроет Style Lab. Устанавливать Visual Studio, Windows SDK, Python, CMake или Qt на этом ПК не требуется. В обычном клоне Git инструменты Microsoft предоставляет разработчик. [Подготовка переносимой папки](sdk/README.ru.md).
+
+Чтобы создать своё окно, откройте терминал в корне распакованного проекта и выполните команду с новым каталогом результата.
 
 ```powershell
-powershell -NoProfile -File sdk/Build.ps1 -Example style-lab -SingleExe -Software -Output .local/my-lab
+.\sdk\Build.cmd -Template desktop -SingleExe -Software -Output .local\my-app
 ```
 
-Приложение будет в `.local/my-lab/app/style-lab.exe`. Папка результата должна быть новой. Флаг `-SingleExe` включает статическую Qt с плагинами и статическую среду выполнения C++. Флаг `-Software` исключает графические зависимости приложения от D3D, DXGI и OpenGL. Флаги независимы. Для обычного комплекта с DLL опустите оба. Для x86 добавьте `-Arch x86`.
+Исходники появятся в `.local\my-app\source`, готовый EXE в `.local\my-app\app`. Для проекта командной строки укажите `-Template console`. Примеры с демонстрационными данными доступны через `-Example`. Флаг `-SingleExe` встраивает Qt, плагины и среду C++. Флаг `-Software` включает растровую отрисовку без обязательных импортов D3D, DXGI и OpenGL. Без флагов используется Desktop с DLL. Для 32 бит добавьте `-Arch x86`. Системные библиотеки Windows нужны всегда.
 
-[Результаты восьми сборок](docs/sdk-verification.ru.md) · [Исходники и лицензии](sdk/NOTICE.md) · [Проверка первых версий](docs/verification.ru.md). Перед поставкой статического приложения отдельно подготовьте соответствующие исходники, уведомления и материалы для повторной компоновки.
+[Восемь профилей и проверка Windows 1607](docs/verification-0.3.0.ru.md) · [Безопасность и Schannel](SECURITY.ru.md) · [Сравнение моделей](tests/evaluation/results-0.3.0.ru.md) · [Лицензии и повторная компоновка](sdk/NOTICE.md).
 
 ## Посмотреть без установки
 
@@ -45,6 +47,8 @@ if (Test-Path -LiteralPath "$parent/$name") { throw 'Сначала сравни
 Copy-Item -LiteralPath "skills/$name" -Destination $parent -Recurse
 ```
 
+Если SDK лежит отдельно, в сеансе агента задайте `$env:CPP_QT_WIN_SDK = 'C:\Q\cpp_qt_win_skills\sdk'` с фактическим путём или передайте `-SdkRoot`. Проверка окружения доступна через `sdk\Doctor.cmd`. Скопированный скилл не содержит бинарных файлов SDK.
+
 Откройте новый диалог. В Codex явный вызов начинается с `$`, в Claude Code — с `/`. При автоматическом выборе агент ориентируется на доступные описания. Скиллы можно комбинировать. Обновление исходного репозитория само по себе не обновляет установленные копии.
 
 - `$cpp-qt-windows-development Создай очередь копирования с отменой. Существующие файлы сохраняй.`
@@ -62,7 +66,7 @@ pwsh -NoProfile -File "$dev/scripts/Build-Qt.ps1" -Root .local/q -FetchOnly
 # После ознакомления и согласия с условиями Qt Open Source
 pwsh -NoProfile -File "$dev/scripts/Build-Qt.ps1" -Root .local/q -ConfirmLicense
 $kit = (Resolve-Path .local/q/x64-v143-release/kit).Path
-pwsh -NoProfile -File "$dev/scripts/New-QtProject.ps1" -Example desktop -Destination .local/words
+pwsh -NoProfile -File "$dev/scripts/New-QtProject.ps1" -Template desktop -Destination .local/words
 pwsh -NoProfile -File "$dev/scripts/Build-Project.ps1" -Kit $kit -Source .local/words -Build .local/words-bin
 pwsh -NoProfile -File "$dev/scripts/Build-Project.ps1" -Kit $kit -Source skills/cpp-qt-windows-ui-design/assets/examples -Build .local/lab-bin
 ```

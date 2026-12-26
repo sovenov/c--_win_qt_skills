@@ -1,10 +1,13 @@
 [CmdletBinding()]
-param([string[]]$QtRoots=@(), [string[]]$ApprovedVM=@(),[string]$SdkRoot=$env:CPP_QT_WIN_SDK)
+param([string[]]$QtRoots=@(), [string[]]$ApprovedVM=@(),[string]$SdkRoot=$env:CPP_QT_WIN_SDK,[switch]$IncludeVMs,[switch]$Details)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
 $windows=$env:OS -eq 'Windows_NT'
 $bins=[ordered]@{}
-foreach ($cmd in 'cl','clang++','g++','cmake','ninja','qmake','qmake6','python','python3','py','powershell','pwsh','perl','VBoxManage','vmrun','Get-VM','ISCC') {
+$scanVM=$IncludeVMs -or $ApprovedVM.Count -gt 0
+$names=@('cl','clang++','g++','cmake','ninja','qmake','qmake6','python','python3','py','powershell','pwsh','perl','ISCC')
+if ($scanVM) {$names+=@('VBoxManage','vmrun','Get-VM')}
+foreach ($cmd in $names) {
     $bins[$cmd]=@((Get-Command $cmd -All -ErrorAction SilentlyContinue) | ForEach-Object {$_.Source})
 }
 $os=[Environment]::OSVersion.VersionString
@@ -14,15 +17,16 @@ $vms=@()
 $vs=@()
 $notes=@()
 $offline=$null
-if (!$SdkRoot) {$SdkRoot=Join-Path $PSScriptRoot '../../../sdk'}
-if (Test-Path -LiteralPath "$SdkRoot/manifest.json" -PathType Leaf) {
+$SdkRoot=Find-QtSdk $SdkRoot -Optional
+if ($SdkRoot) {
     try {
         $m=Get-Content -LiteralPath "$SdkRoot/manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($m.version -eq '5.15.19' -and $m.edition -eq 'OpenSource') {
             $QtRoots+=@((Resolve-Path -LiteralPath $SdkRoot).ProviderPath)
             $available=@($m.files.psobject.Properties.Name | Where-Object {$_ -match '^x(64|86)-(desktop|software)-(static|shared)$'})
-            $ready=@($available | Where-Object {Test-Path -LiteralPath "$SdkRoot/qt-5.15.19/$_/qt-build.json" -PathType Leaf})
-            $offline=[ordered]@{Version=$m.version;Declared=$available;Extracted=$ready;Verified=$false}
+            $prefix=Get-QtKitDirectory $m
+            $ready=@($available | Where-Object {Test-Path -LiteralPath "$SdkRoot/$prefix/$_/qt-build.json" -PathType Leaf})
+            $offline=[ordered]@{Version=$m.version;Declared=$available;Extracted=$ready;Verified=$false;PrivateToolchain=(Test-Path -LiteralPath "$SdkRoot/ms/toolchain.json")}
             foreach ($tool in 'cmake','ninja') {
                 $sub=if ($tool -eq 'cmake') {'cmake/bin'} else {'ninja'}
                 if (Test-Path -LiteralPath "$SdkRoot/tools/$sub/$tool.exe") {$bins[$tool]+="$SdkRoot/tools/$sub/$tool.exe"}
@@ -46,11 +50,12 @@ if ($windows) {
     foreach ($pf in $env:ProgramFiles,${env:ProgramFiles(x86)}) {
         if (!$pf) {continue}
         foreach ($pair in @{'VBoxManage'='Oracle\VirtualBox\VBoxManage.exe';'vmrun'='VMware\VMware Workstation\vmrun.exe';'ISCC'='Inno Setup *\ISCC.exe'}.GetEnumerator()) {
+            if (!$scanVM -and $pair.Key -ne "ISCC") {continue}
             $bins[$pair.Key]+=@(Get-Item -Path (Join-Path $pf $pair.Value) -ErrorAction SilentlyContinue | ForEach-Object FullName)
         }
     }
     $QtRoots+=@((Get-PSDrive -PSProvider FileSystem | ForEach-Object {Join-Path $_.Root 'Qt'}))
-    if ($bins.VBoxManage.Count) {
+    if ($scanVM -and $bins.VBoxManage.Count) {
         $vb=$bins.VBoxManage[0]
         $registered=& $vb list vms 2>$null
         if ($LASTEXITCODE) {$notes+='VBox inventory unavailable'}
@@ -64,11 +69,11 @@ if ($windows) {
             }
         }
     }
-    if ($bins['Get-VM'].Count) {
+    if ($scanVM -and $bins['Get-VM'].Count) {
         try {foreach ($vm in (Get-VM -ErrorAction Stop)) {$vms+=[pscustomobject]@{Type='Hyper-V';Name=$vm.Name;Approved=$ApprovedVM -ccontains $vm.Name;State="$($vm.State)"}}}
         catch {$notes+='Hyper-V inventory unavailable'}
     }
-    if ($bins.vmrun.Count) {
+    if ($scanVM -and $bins.vmrun.Count) {
         $vmrun=$bins.vmrun[0]
         foreach ($vm in (& $vmrun list 2>$null | Select-Object -Skip 1)) {$vms+=[pscustomobject]@{Type='VMware';Name=$vm;Approved=$ApprovedVM -ccontains $vm}}
     }
@@ -78,7 +83,8 @@ $QtRoots+=@(($bins.qmake+$bins.qmake6) | Where-Object {$_} | ForEach-Object {Spl
 foreach ($root in ($QtRoots | Where-Object {$_} | Sort-Object -Unique)) {
     foreach ($suffix in 'mkspecs/qconfig.pri','*/mkspecs/qconfig.pri','*/*/mkspecs/qconfig.pri') {
         foreach ($file in (Get-Item -Path (Join-Path $root $suffix) -ErrorAction SilentlyContinue)) {
-            $pri=Get-Content -LiteralPath $file.FullName
+            # Get-Content decorates each line with provider metadata in Windows PowerShell 5.1.
+            $pri=[IO.File]::ReadAllLines($file.FullName)
             $kits+=[pscustomobject]@{Root=$file.Directory.Parent.FullName;Info=@($pri -match '^QT_(VERSION|ARCH|EDITION)\s*=')}
         }
     }
@@ -95,4 +101,15 @@ if ($windows) {
     }
 }
 $mode=if (!$windows) {'limited'} elseif ($vms | Where-Object Approved) {'local+approved-candidates'} else {'local'}
-[ordered]@{OS=$os;Architecture=[Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString();Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;OfflineQt=$offline;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6
+$policy=if ($windows) {"$(Get-ExecutionPolicy)"} else {'n/a'}
+if ($policy -in 'Restricted','AllSigned') {$notes+='Check Get-ExecutionPolicy -List. Respect organizational policy.'}
+if (!$Details) {
+    $vs=@($vs | ForEach-Object Version)
+    $kits=@($kits | ForEach-Object {($_.Info -join ' / ')} | Sort-Object -Unique)
+    $bins=@($bins.Keys | Where-Object {$bins[$_].Count -gt 0})
+    $versions=@()
+}
+$arch=if ('System.Runtime.InteropServices.RuntimeInformation' -as [type]) {
+    [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+} elseif ([Environment]::Is64BitOperatingSystem) {'X64'} else {'X86'}
+[ordered]@{ExecutionPolicy=$policy;OS=$os;Architecture=$arch;Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;OfflineQt=$offline;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6

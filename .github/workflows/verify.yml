@@ -8,6 +8,10 @@ on:
         description: Build Qt 5.15.19 from source after accepting the Qt Open Source terms
         type: boolean
         default: false
+      all_profiles:
+        description: Exercise all eight packaged Qt profiles, deployment and Schannel
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -18,7 +22,7 @@ jobs:
         os: [ubuntu-latest, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -26,6 +30,10 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tests/requirements.txt
       - run: python -B -m unittest discover -s tests -v
+      - run: python -B -m unittest discover -s tests/evaluation -v
+      - run: python -B tools/sync.py
+      - run: python -B tools/gallery_data.py
+      - run: python -B tools/pack.py .local/skills
       - if: runner.os == 'Linux'
         run: |
           python -m playwright install --with-deps chromium --only-shell
@@ -37,6 +45,33 @@ jobs:
           ./tests/guest-runner.ps1
           ./sdk/Setup.ps1 -All -VerifyOnly
           ./sdk/Build.ps1 -Example desktop -SingleExe -Software -Output .local/desktop
+          ./sdk/Build.ps1 -Template desktop -SingleExe -Software -Output .local/template
+          ./tests/tls/Test-Tls.ps1 -Kit sdk/qt-5.15.19-r1/x64-software-static -Arch x64 -Graphics Software -Linkage Static -Output .local/tls
+          ./tests/discovery.ps1
+  profiles:
+    if: github.event_name == 'workflow_dispatch' && inputs.all_profiles
+    runs-on: windows-2022
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, x86]
+        graphics: [Desktop, Software]
+        linkage: [Shared, Static]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements.txt
+      - shell: powershell
+        run: |
+          $profile=@{Arch='${{ matrix.arch }}';Graphics='${{ matrix.graphics }}';Linkage='${{ matrix.linkage }}'}
+          ./tests/sdk.ps1 @profile -Output .local/matrix
+          $kit=& ./sdk/Setup.ps1 @profile
+          ./tests/tls/Test-Tls.ps1 @profile -Kit $kit -Output .local/https
   native:
     if: github.event_name == 'workflow_dispatch' && inputs.build_qt
     runs-on: windows-2022
@@ -46,7 +81,7 @@ jobs:
       matrix:
         arch: [x64, x86]
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1

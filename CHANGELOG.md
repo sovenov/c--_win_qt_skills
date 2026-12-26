@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 · 26 December 2026 · local
+
+- Rebuilt all eight Qt 5.15.19 Open Source kits with 2026.12-r1 security changes, Schannel and integrity checks. Added [security maintenance](SECURITY.md) and [release steps](CONTRIBUTING.md).
+- Added private portable MSVC and Windows SDK outside Git, CMD launchers, PowerShell diagnostics, copied-skill SDK discovery and opt-in VM inventory.
+- Separated desktop and console starters from demonstrations, aligned DPI policy in all GUI entry points and shortened all three SKILL.md files.
+- Corrected 8.3 paths and localized compiler output handling. Extended CI. [Local Windows 11 and 1607 evidence](docs/verification-0.3.0.md), [48-task comparison](tests/evaluation/results-0.3.0.md).
+
 ## 0.2.0 · 26 December 2026 · local
 
 - Eight Qt 5.15.19 Open Source Release profiles for MSVC v143. Offline CMake, Ninja, sources, verified archives and SDK setup.

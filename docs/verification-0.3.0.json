@@ -1,0 +1,819 @@
+{
+  "release": "0.3.0",
+  "date": "2026-12-26",
+  "qt": "5.15.19 Open Source",
+  "revision": "2026.12-r1",
+  "host": {
+    "os": "Windows 11 IoT Enterprise LTSC 24H2 x64 26100.9168",
+    "compiler": "14.44.35207",
+    "sdk": "10.0.26100.0"
+  },
+  "guest": {
+    "os": "Windows 10 Enterprise LTSB 2016 x64 14393.2430",
+    "initial_probes": {
+      "Build": 14393,
+      "PS": "5.1.14393.2430",
+      "VS": false,
+      "Compiler": false,
+      "SDK": false,
+      "CMake": false,
+      "qt": false,
+      "policy": "RemoteSigned",
+      "x64": true,
+      "VC143": true
+    },
+    "private_toolchain": {
+      "Toolset": "v143",
+      "Compiler": "14.44.35207",
+      "SDK": "10.0.26100.0",
+      "FilesVerified": 10250
+    },
+    "built_in_guest": {
+      "sha256": {
+        "desktop.exe": "114f157ea312773a5532dfc12592b3baa495c3f5505564a572fcb088966e5605",
+        "style-lab.exe": "c6800331e0ca279f2dc23920ab1ad287f522cb868f88aa87414da423b73bc9c9",
+        "tls_client.exe": "0415f4395e7f4c921e3321af9089eeb595652c1eff8caf93a200e40c2be1d3b6",
+        "console.exe": "963cefc61e08647da6c13b80305c8ba23a31b0e089a2c81025170d29fe23f378"
+      },
+      "desktop_x64_tests": 6,
+      "style_lab_x86_tests": 2,
+      "tls_client_x64_tests": 1,
+      "console_x64_tests": 1,
+      "console_stdout": "Ready",
+      "https": {
+        "Program": "tls_client.exe",
+        "SHA256": "0415F4395E7F4C921E3321AF9089EEB595652C1EFF8CAF93A200E40C2BE1D3B6",
+        "Protocol": "TLS 1.2",
+        "TemporaryKeyReleased": true,
+        "Checks": [
+          {
+            "Test": "tls",
+            "Exit": 0,
+            "Runtime": "tls Qt 5.15.19 64-bit Secure Channel, Windows 10.0.14393"
+          },
+          {
+            "Test": "https",
+            "Exit": 0,
+            "Runtime": "https Qt 5.15.19 64-bit Secure Channel, Windows 10.0.14393"
+          },
+          {
+            "Test": "untrusted",
+            "Exit": 0,
+            "Runtime": "untrusted Qt 5.15.19 64-bit Secure Channel, Windows 10.0.14393"
+          },
+          {
+            "Test": "wrong-name",
+            "Exit": 0,
+            "Runtime": "wrong-name Qt 5.15.19 64-bit Secure Channel, Windows 10.0.14393"
+          }
+        ]
+      }
+    }
+  },
+  "profiles": {
+    "x64-desktop-shared": {
+      "kit_sha256": "9897809a5c750a5aa0fb1be71b045685a4f7cca7c4cadcdd963e2369111d3b51",
+      "ctest": 15,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "865142a572acd2172aac7726ab8238c2cc498d28dd46e5edd323b8d36efd44c8",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "62c5c9d060c3aa1322cf2b2114524d00d136d8a308c9a2e39ae1c867c77b5257",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "79358b96f2e29c4380b9711f1665caa6fef0f25ce5cf20fb3e8323f9c99e9dd1",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "5d7aa3bb657be4c61103a5cb21bb275aec28058ee891e3fd4383e31660f6d8a5",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "ea257ac341ac2de61fd7afaf6bc979f0fcd5940a545cbaa1bd210103041b1b35",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "26b5221d6d96f59a790764d8fa8e0db0554ae29f64b775104f26127c35a5b2a9",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "9b24f8bb69919a9f5f6f29edde603db7922f7e1001128e465a5a48ac9f396bc4",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "794d7941a1ac0ce82fc92d3523dbf6797ac3ed3353e8c9d580e8f8252ca4665b",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "577747c8305b9bb67bf64658cf370b005f4ee33a6cba20bd089bb5c58b5b6291",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "1033c677a42bc57c71e6b422f1f17a7f84eefd32e1fdb332347af12b807c3eb4",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "aef5c1ca09321325adebd22e4096e9bb671c9b2b58a5cef29408f2c37fd1a85e",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    },
+    "x64-desktop-static": {
+      "kit_sha256": "1b04d27e6ef4df22ee0d5a9d30b3a973c77faacb90321e2350b4e2aea9c1a5f4",
+      "ctest": 15,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "245cca9f46c462171c68690c86ae5d34ff111cdeea936958ff296df57e3aa69a",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "bf3a6dda9618dd721367b548eb1fc698d261ab7638c1a0fc5544b5207049f098",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "315dfbf1b0e358a011c2f1868494f6e4389a70ad97a6ce31b089a6c6c4d0bfbb",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "30913c0aafa49a2c49b7f7d0c182860695c3a78523e5490f70ce1f505ab7e0fb",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "8573dda0976a6d6f5f3296d583c0fee0a433fefe85af56c798ff212809a1cc52",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "0964e168389f5389f4102a7d9d2a23ce1812f16befc0ea725a0a1f44c4f8d122",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "4e8f1427bbb557ad4a26444507b6999e9f20b454cbe0a70ee9f2ae48397c215a",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "d5ce9961f758006ac23c9d292ff291cbbac81a5fbf41a168c37b3e6f82200ef6",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "fb92afcb1c506c733063102d53d3b47a2822401a85beb415fc2eebc96387432b",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "123d1ccafa20c90e991a2c9f6fbec54e0276cac7460811f6ac83590055eb5e8e",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "f2ecb2556413168d027ad021a88d078fdde14268892602ce2e85f4092f9b3924",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    },
+    "x64-software-shared": {
+      "kit_sha256": "0d5747a934a3825e30440cd80427a8f429436f68ac7b949ad581af6ec6fab83b",
+      "ctest": 14,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "72652ecca2d00bda6e7994954ba5db97451cb10c6bc3cfa1ea00200faf6282e5",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "abdcbefeab24e687f3bd190ee510599499e9c98e7a242f830bb2472958720556",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "a6a6d8078108d5383aa9dba98eedb550ad6b42824cafa28214d4743f0f4a1f49",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "e616c1f581e13cf9c072ccb8653c571a6a47722668f4a4d4fc43043a81f85e83",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "090dff553ee75d562c886262e2909075d116c40e1c77334db351a329fa5841b6",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "c363b310fbbbb50579ddcc765311e2b784ccf9dfac3d805e1e9ff00ed257e4f0",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "e765570d963308225d96f296363888b5910683a55a99bf0357f1a085af4e4271",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "db68f2f0d995a312e2a39cb87121f497896bbd8fb32d90f7078febf3db427492",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "00c2018a20ad96ffc5ce9facca0c1cf4af99b65649772cfe8f37cd7ca17609fa",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "66680f1bde2505b5a579884e76fcfdaf9fed05db399d8e25050da350a4af4abc",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "11b64c86761b9d54df8dd5b2c82781ac1eeb1dabe33cfb670f5f4142d1b52d41",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    },
+    "x64-software-static": {
+      "kit_sha256": "4bbeaf0a807aef898f083f46fa32965d6acd312ced98266b79011fb47a5916f2",
+      "ctest": 14,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "b7c0526231565e7fc025042d55d4a0439293d91cecacec576f147e61a7093e9a",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "513ef5eb7aee744688b5d7c710e1ed3147aee8ed337c97d35ed87257d07a8c6c",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "ed14f77f8fe8ccd037edb3a947d2acac2a27abeed9f08359aec2a6e3dda47af7",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "4c2128ae47c687ebf2be8a251366b650c8e7409acbad1156a4128facc853a508",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "ce4ee978654c13b03f28baf8592ed991491963d2bae8dc0c30242f1573ab8e2b",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "58ba31aebe3d1e0ca48da4103af4a582d61b9c7279c3c42fdbf0c93b4e16ab45",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "41e09237d3d2c35cc912c4ea201c45c4f1d1b5293d20e80f627d1cccc23f8d59",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "039ea6d9bc995afbeb0ddf500154b6d66cc212f037ca8ebc8d189c1addbe7dd9",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "308a5e00ab6ee46e0409fb9df2d1fa880cb105e815db754912b81397a8599a4c",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "ef87135afd83d5f5546d3c18ab55ba2e8e0b3d50ad1f612d228be4eeea996078",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "06c092f03374c89789ea532277f4a62211b375d2ba8d0a2bffa1158aa43be377",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    },
+    "x86-desktop-shared": {
+      "kit_sha256": "2d90967da8052bf31f2b561b82a27f4249397d9f64a1b76ac9a6a9ad0b003017",
+      "ctest": 15,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "8db096977521911672b3b227c4348084d8db13a8f0ef8b39758ed65571b3aed6",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "c13666bad602fdfc41346377dc51ebc472f104496a950d67860df9e2a3701ee6",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "3f7c2f03b562c2d1e565822b0772b31527993cc7a05b9277bc1bc79176752476",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "0d436ca1ccd6feedba0353d34a476f9ffbe3aba3c39af80f592e1098158afa2f",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "e8530178b610edf54f13f2824bda390e7b04996cedfee81b80187707c551ae7f",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "71bcb3d0d04af478af53dbc0ace065e9996d75d4f66ed1671d6484ec46d3d287",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "dacc6c46a3e367e53ff23659e87afa469e96f2cedc5d7fc53fc8777ff187145a",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "d0cc7316f8c4db63184bdc56e990492253cf122d1c4f1011e7a133ecf343cd6a",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "3b19890605e6bf22a639f3af4044750e98e724f97b329b3107085b1771117ef6",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "aa748169333f1d965c65c2d9d9cdf8c3daa564860030d820a5f9dc71a2fa7331",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "80bfc89a734d54fe69e3240437d0ea040862940d6b71296aca6652ca82ccfa89",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    },
+    "x86-desktop-static": {
+      "kit_sha256": "b34f5d9cede64ba132b4b6f2d8aa54994c4ebc47fad0cd2ca054484f6d598a18",
+      "ctest": 15,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "a3aab4cfd1c798285ee62c0a4afbc9f9ededee7057b99c0be92e5a57c8a551b8",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "328e452897e0948f02ab669859e99f5dd60c8c22c317a87c91a28dfe78e3ef40",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "cdbecd49b5bf364a76ecfae0fc788555134969b46254f9a070fc5bcd24edd640",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "0a4246df22614795c0ae3f99ff5c05f17afd244d420fa0da8eaa446875d7251d",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "4a27a9fe53ca6c35fa058f01d1b3ff8e51c78bc2000d046a93d124a74cd731ba",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "7c4abd176d39444f6fd9925a876dfea7c5f62c6bcffecf24d54f2a9fe09c2c29",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "d2cf4bcfdf6982a2142722c8e3cc35807d6e1d26b4a1eaba555a3aa527cceae1",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "c8eed45be06c1bceae323fd8c4fdb0e0b6cab24b8e307e97e0165c66ac19f258",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "b93050d08acf8190eb1d979c65bdf558b4fb0f08b0c5ac99d440429f30a88770",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "68d69b06686c29a477a73eb47f42d4c596b2a94d56baf3ae1222589a394304c8",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "0a21e66d1e4436100012da8e1b285cf5bd2260c124159d43f96936183a1491de",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    },
+    "x86-software-shared": {
+      "kit_sha256": "0c601acd11328d9e9ca259bec7561660cd084ad920859a985c729ebe6728e76a",
+      "ctest": 14,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "fd1c54de1168d8da1bd8e45c3740e3b819bcdc16a3b949076dfc4247b4da470b",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "55ff3d59d6a28f39f22a70726aab84f465c4007d98328b16e41b0461635d50ba",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "09f8b011b51c16780f9be5cd1ccc0f5432ab59044568beb0e14a7b3f18b067c5",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "78562d567d46bf6f6a8297e9025ba202e885cb1f95b110847b0674b74ff3f9fa",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "b93c627856fe73b42b26e78dc9f7b7a34a41baaa575e159646f0d7f7a9cc7522",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "ec7ed8662ca4b166fe02bca8452f4aa0c492ab8a9d283927b69db2c30be3e921",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "754f24b650a8cfa380b676f7a9ed50733526d3dfbeb500685698789b5a710a0f",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "5911f93c5022371e5f824e81b42ac8db7a091b973d120ee7b163c51ec36e09af",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "fabb1ccfbd8f1eebe4ea7ac34d61203cc956cbdc577a32a22e00cc09c4bef087",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "d881a1b366042a32555fedbc1e60612f5921aa4fd01168af8538003e51f3f900",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "5ea7b5c03efee9402f2a878703441ffae93829c793412390330b8c9c91f9548c",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    },
+    "x86-software-static": {
+      "kit_sha256": "40d039e0bdeaeba7297973d2cc756ccf36e7ab2c4e6d1401e42bcdc9d9a5c6eb",
+      "ctest": 14,
+      "tls_backend_ctest": 1,
+      "tls_client_sha256": "2f10edd1dcbae6429280d3c07dd8e9a5d60378553adc793ace911c49f596efca",
+      "tls": {
+        "host": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.26100"
+        },
+        "guest": {
+          "protocol": "TLS 1.2",
+          "key_released": true,
+          "checks": {
+            "tls": 0,
+            "https": 0,
+            "untrusted": 0,
+            "wrong-name": 0
+          },
+          "backend": "Secure Channel, Windows 10.0.14393"
+        }
+      },
+      "executables": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "2f0d09bcb7eaa21078d2505c2f2e561998f2f93cd011250fe3c98009b4006084",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "6ff5d98217cb838966f3f8605277477ed31dc07d463376eeb5168ae6b034319f",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "3cdfd7f02ccec61ef56ab115c0897e859c10d3579de8afa088415b7c84200e1e",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "33d179f1eb56de7c9c71f819104cc29bec735c465fc4c95e756daa67c41ca169",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "21caca49dfc0cea8f4c228bbac1904f3b8cd43062c6fbc940fc715036492d74b",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "0193a8a49b8e1a660101b310f1550d9a5c54ee1f51bbe3a1242389612ca2f3f8",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "59bb539b85063935a88e77b034bed7b61f7ead6d07de1ad427e420cb4b504813",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "45228e56c9effb2a20b4aca887f21ae390309d88e8d53b29db1c49c5251f9e9f",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "e170851d0fcf76ad413c9f2b0f2b79223913c6d0952ec4c4c3f1b9e65babe49b",
+          "host": 0,
+          "guest": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "548ad29ce1d24e2919e9635da704601ecad5c5721acf5bdf117abd769a63baa4",
+          "host": 0,
+          "guest": 0
+        }
+      ],
+      "pe_status": "review"
+    }
+  }
+}

@@ -8,7 +8,11 @@ Each folder under skills must work when copied alone. Keep entry points short, E
 
 The optional sdk/ is the offline environment for this repository. Respect the user's choice of profile. Shared Desktop is the existing default. Software removes application-level D3D, DXGI and OpenGL requirements. Static is an explicit single-EXE option requiring a matching static-runtime build, plugin checks and a relink plan when distributing under LGPL. Preserve the 5.15.19 Open Source pin for every profile. Do not claim independence from Windows itself. Never commit unreviewed machine-specific SDK files or grant blanket redistribution rights.
 
-## Continue from 0.2.0
+## Continue from 0.3.0
+
+Read [current evidence](docs/verification-0.3.0.md), [release steps](CONTRIBUTING.md) and [security scope](SECURITY.md). Keep the exact Open Source pin and the security patch set together. The active extraction is `sdk/qt-5.15.19-r1`. Use `sdk/Build.cmd -Template desktop -Output .local/NEW` for a clean starter. Never add `sdk/ms` or private archives to Git. Check for existing authorized local tools before suggesting installation. VM discovery is opt-in and distinct from permission to run a test. The 0.3.0 model comparison measures a specific local setup.
+
+## 0.2.0
 
 Read [SDK evidence](docs/sdk-verification.md) first. Per the user's explicit request the eight reviewed SDK archives, tools, Qt source archives, notices and patch belong in Git. Only the packed files listed in sdk/manifest.json are eligible. Keep extracted kits and local tests ignored. Never push without separate authorization. Verify with `powershell -NoProfile -File sdk/Setup.ps1 -All -VerifyOnly`. Use [the SDK commands](sdk/README.md) before resorting to network downloads. Keep templates, licence information, and per-profile smoke tests in sync.
 

@@ -4,6 +4,7 @@ param(
     [Parameter(ParameterSetName='Example')]
     [ValidateSet('desktop','tray','console','cpu','catalog','transfer','sqlite','acceleration','monitor','style-lab')]
     [string]$Example='desktop',
+    [Parameter(Mandatory,ParameterSetName='Template')][ValidateSet('desktop','console')][string]$Template,
     [Parameter(Mandatory,ParameterSetName='Source')][string]$Source,
     [Parameter(Mandatory,ParameterSetName='Source')][ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Target,
     [Parameter(ParameterSetName='Source')][switch]$Smoke,
@@ -25,20 +26,27 @@ $graphics=if ($Software) {'Software'} else {'Desktop'}
 $linkage=if ($SingleExe) {'Static'} else {'Shared'}
 $kit=& "$PSScriptRoot/Setup.ps1" -Destination $SdkRoot -Arch $Arch -Graphics $graphics -Linkage $linkage
 $out=(New-Item -ItemType Directory -Path $Output).FullName
-if ($PSCmdlet.ParameterSetName -eq 'Example') {
+if ($PSCmdlet.ParameterSetName -eq 'Template') {
+    $Target=$Template
+    $Source=& "$dev/scripts/New-QtProject.ps1" -Template $Template -Destination "$out/source"
+} elseif ($PSCmdlet.ParameterSetName -eq 'Example') {
     $Target=$Example
     $Smoke=$true
     if ($Example -eq 'style-lab') {$Source="$ui/assets/examples"}
     else {$Source=& "$dev/scripts/New-QtProject.ps1" -Example $Example -Destination "$out/source"}
     if ($Example -eq 'sqlite') {$SQLite=$true}
 }
-$selection=@('-Kit',$kit,'-Arch',$Arch,'-Linkage',$linkage,'-Graphics',$graphics)
-& $shell -NoProfile -File "$dev/scripts/Build-Project.ps1" @selection -Source $Source -Build "$out/build"
-if ($LASTEXITCODE) {throw 'Compilation or tests failed'}
-$exe="$out/build/$Target.exe"
-if ($SQLite -and !$SingleExe) {$selection+='-SQLite'}
-& $shell -NoProfile -File "$dep/scripts/Deploy-Qt.ps1" @selection -Exe $exe -Destination "$out/app"
-if ($LASTEXITCODE) {throw 'Staging failed'}
+$saved=$env:CPP_QT_WIN_MSVC
+try {
+    if (!$saved -and (Test-Path -LiteralPath "$PSScriptRoot/ms")) {$env:CPP_QT_WIN_MSVC="$PSScriptRoot/ms"}
+    $selection=@('-Kit',$kit,'-Arch',$Arch,'-Linkage',$linkage,'-Graphics',$graphics)
+    & $shell -NoProfile -File "$dev/scripts/Build-Project.ps1" @selection -Source $Source -Build "$out/build"
+    if ($LASTEXITCODE) {throw 'Compilation or tests failed'}
+    $exe="$out/build/$Target.exe"
+    if ($SQLite -and !$SingleExe) {$selection+='-SQLite'}
+    & $shell -NoProfile -File "$dep/scripts/Deploy-Qt.ps1" @selection -Exe $exe -Destination "$out/app"
+    if ($LASTEXITCODE) {throw 'Staging failed'}
+} finally {$env:CPP_QT_WIN_MSVC=$saved}
 $program="$out/app/$Target.exe"
 if ($Smoke) {
     $check=& "$dep/scripts/Test-Application.ps1" -Exe $program

@@ -3,16 +3,18 @@ name: cpp-qt-windows-ui-design
 description: Design, reproduce and implement Windows C++ Qt Widgets or Qt Quick interfaces from screenshots, HTML, mockups, video and existing apps. Covers QSS, delegates, style tokens, DPI, keyboard access and repaint performance. Интерфейс, темы и доступность Qt под Windows. Skip web-only styling, unrelated frameworks and packaging.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
-# Design Windows interfaces with Qt
+# Windows Qt interfaces
 
-Preserve the requested scope. For critique provide findings. For a visual change preserve the existing actions, shortcuts, framework, Qt and OS floor. New projects require **Qt 5.15.19 Open Source only**, shared by default, C++20, MSVC v143, x64 and Windows 10 LTSB 2016 build 14393 through Windows 11 by default. No version substitution without explicit user instruction. A visual style does not change system requirements.
+Preserve the existing project's stack, data and OS requirements. Keep reviews read-only.
+For new work use **Qt 5.15.19 Open Source only**, C++20 (17 if required), MSVC v143, x64, shared Widgets and Windows 10 LTSB 2016 build 14393 through Windows 11. Use x86 or v142 when needed. Only an explicit user request can change Qt. Never select the nearest installed kit.
 
-1. Inspect the real renderer, navigation and data. For reference work [match states and measurements](references/parity.md) before editing. Separate observed behavior from hypotheses. Preserve focus, failure recovery and user content.
-2. Choose layout independently from style. Use [the local gallery](assets/gallery/index.html) to compare the same task and [theme contract](references/theme.md) for the Qt implementation. The gallery is a design aid. Label browser studies and actual captures distinctly.
-3. Default to Widgets, layouts, QPalette, scoped QSS and QPainter. For item views, custom painting or intentional Quick work use [rendering](references/rendering.md). Look up only relevant entries in [component recipes](references/components.md) and the runnable [factory](assets/examples/style-lab/components.h).
-4. For setup or a missing kit see [local builds](references/toolchain.md). Build assets/examples for native Style Lab. Test real states, resizing and keyboard access on available Windows even if no VM exists. Capture only owned test windows. Report actual OS, scaling, observed behavior and untested scenarios.
+Prefer the [offline SDK](references/toolchain.md). Check the exact profile and security revision. Standard support ended in 2025. SDK 0.3 uses Windows Schannel for HTTPS. Earlier bundles omit TLS. ICU, SVG and QML are separate. Before a long Qt source rebuild explain the cost and confirm the user wants it unless already requested.
 
-For a software-only UI use the [Software kit](references/toolchain.md), Qt Widgets and QPainter. Inspect the platform plugin too. Add -Linkage Static only when a single native EXE is requested. Default raster rendering alone cannot guarantee a graphics-free import table.
+- Preserve actions, focus and shortcuts. For a [visual reference](references/parity.md) identify states, fonts, DPI and measurements before changing the view.
+- Compare layouts in the [offline gallery](assets/gallery/index.html). Use [theme tokens](references/theme.md), [component recipes](references/components.md) and the [Widgets factory](assets/examples/style-lab/components.h). Distinguish browser previews from native captures.
+- Prefer layouts, QPalette, scoped QSS and QPainter. For delegates, custom drawing or an existing Quick scene see [rendering](references/rendering.md). A software-only UI uses Widgets and `-Graphics Software`. Inspect qwindows too.
+- Use `configureQtDpi()` before QApplication in new templates. Test real 125–175% scale and moving a dialog between monitors. A global scale override is only a simulation. Check clipping, translated text, keyboard focus and contrast.
+- Run [Style Lab](references/toolchain.md) on available Windows. Capture only owned test windows. Record the actual OS, scaling and missing checks.

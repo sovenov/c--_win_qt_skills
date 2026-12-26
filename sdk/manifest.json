@@ -21,52 +21,64 @@
       "path": "sources/qttools-everywhere-opensource-src-5.15.19.tar.xz",
       "sha256": "2694af886130d63b8a42bcd138f4035fd8108273ebd16781f87300da352f1aa6"
     },
+    "security": {
+      "bytes": 105939,
+      "path": "security/qtbase.patch",
+      "sha256": "cc2d72b9313361cf4c0d3257a5be729ca26bc2eb63722382d8033268ec8a2be9"
+    },
+    "series": {
+      "bytes": 11039,
+      "path": "security/series.json",
+      "sha256": "1a382f4290a1db1d08e932fd77c0309768e3b1cda0b70e5ca63b3b7e191056db"
+    },
     "tools": {
       "bytes": 20190695,
       "path": "packages/tools.zip",
       "sha256": "31bd1bdff6887a624fb71b4bf2b565bbe0d030aadb43fe200229523d8659de43"
     },
     "x64-desktop-shared": {
-      "bytes": 28619794,
+      "bytes": 28798628,
       "path": "packages/x64-desktop-shared.zip",
-      "sha256": "0f9f680b92deb944454d64a0f2b7e874332b70d1265290f798922f7a8d738740"
+      "sha256": "9897809a5c750a5aa0fb1be71b045685a4f7cca7c4cadcdd963e2369111d3b51"
     },
     "x64-desktop-static": {
-      "bytes": 55123024,
+      "bytes": 55584430,
       "path": "packages/x64-desktop-static.zip",
-      "sha256": "55e82bf8252954d0cd94a5491c576b98513e077b422aac457df2f0175dadba54"
+      "sha256": "1b04d27e6ef4df22ee0d5a9d30b3a973c77faacb90321e2350b4e2aea9c1a5f4"
     },
     "x64-software-shared": {
-      "bytes": 25735611,
+      "bytes": 25913996,
       "path": "packages/x64-software-shared.zip",
-      "sha256": "5703ad024c37cf3e7f6c8a3daf919b0b2e1c68032918554e06ee0fcf5236cce0"
+      "sha256": "0d5747a934a3825e30440cd80427a8f429436f68ac7b949ad581af6ec6fab83b"
     },
     "x64-software-static": {
-      "bytes": 49269578,
+      "bytes": 49728390,
       "path": "packages/x64-software-static.zip",
-      "sha256": "9a7c2764348821ecca0e0927c52aac084d825351f9ce9f5465c8e81018f9a40e"
+      "sha256": "4bbeaf0a807aef898f083f46fa32965d6acd312ced98266b79011fb47a5916f2"
     },
     "x86-desktop-shared": {
-      "bytes": 24957203,
+      "bytes": 25097066,
       "path": "packages/x86-desktop-shared.zip",
-      "sha256": "121129d7e30fdf579fdfa7782d8956102f5f1e3a91f7f652dd60a20d169c1aee"
+      "sha256": "2d90967da8052bf31f2b561b82a27f4249397d9f64a1b76ac9a6a9ad0b003017"
     },
     "x86-desktop-static": {
-      "bytes": 44963170,
+      "bytes": 45301148,
       "path": "packages/x86-desktop-static.zip",
-      "sha256": "e2ee824b9d48723c828395493d2e7ee23b302060a6a7011c9951a9b78a776c28"
+      "sha256": "b34f5d9cede64ba132b4b6f2d8aa54994c4ebc47fad0cd2ca054484f6d598a18"
     },
     "x86-software-shared": {
-      "bytes": 22401978,
+      "bytes": 22541375,
       "path": "packages/x86-software-shared.zip",
-      "sha256": "50f169245b37506591f31a3887fbd54867ebe80bb3ef4d4d3260c4f8e192b073"
+      "sha256": "0c601acd11328d9e9ca259bec7561660cd084ad920859a985c729ebe6728e76a"
     },
     "x86-software-static": {
-      "bytes": 39941559,
+      "bytes": 40278242,
       "path": "packages/x86-software-static.zip",
-      "sha256": "2783aea693e252dd1964537b0992bab69bcecafec9cd1603b192152d55e01ee3"
+      "sha256": "40d039e0bdeaeba7297973d2cc756ccf36e7ab2c4e6d1401e42bcdc9d9a5c6eb"
     }
   },
+  "revision": "2026.12-r1",
+  "tls": "schannel",
   "toolset": "v143",
   "version": "5.15.19"
 }

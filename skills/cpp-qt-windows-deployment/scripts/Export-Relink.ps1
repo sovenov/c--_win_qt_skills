@@ -25,7 +25,7 @@ foreach ($obj in $objects) {
     Copy-Item -LiteralPath $obj.FullName -Destination "$dir/unit$index.obj"
     ++$index
 }
-foreach ($name in 'Toolchain.ps1','Test-BuildProfile.ps1') {Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination $out}
+foreach ($name in 'Toolchain.ps1','Portable.ps1','Test-BuildProfile.ps1') {Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination $out}
 foreach ($name in 'CMakeLists.txt','Relink.ps1') {Copy-Item -LiteralPath "$PSScriptRoot/../assets/relink/$name" -Destination $out}
 Copy-Item -LiteralPath "$PSScriptRoot/../assets/examples/Kit.cmake" -Destination $out
 Copy-Item -LiteralPath "$PSScriptRoot/../LICENSE" -Destination $out

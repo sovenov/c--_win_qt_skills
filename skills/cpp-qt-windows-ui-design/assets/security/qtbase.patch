@@ -1,0 +1,2876 @@
+--- a/src/corelib/codecs/qtextcodec.cpp
++++ b/src/corelib/codecs/qtextcodec.cpp
+@@ -48,6 +48,7 @@
+ #include "qfile.h"
+ #include "qlist.h"
+ #include <private/qlocking_p.h>
++#include <QtCore/qloggingcategory.h>
+ #include "qstringlist.h"
+ #include "qvarlengtharray.h"
+ #if !defined(QT_BOOTSTRAPPED)
+@@ -87,7 +88,9 @@
+ #endif // icu
+ #endif // QT_BOOTSTRAPPED
+ 
++#include <limits>
+ #include <mutex>
++#include <string>
+ 
+ #include <stdlib.h>
+ #include <ctype.h>
+@@ -98,10 +101,22 @@
+ 
+ QT_BEGIN_NAMESPACE
+ 
++Q_LOGGING_CATEGORY(lcTextCodec, "qt.core.codecs.qtextcodec");
++
+ typedef QList<QTextCodec*>::ConstIterator TextCodecListConstIt;
+ typedef QList<QByteArray>::ConstIterator ByteArrayListConstIt;
+ 
+ Q_GLOBAL_STATIC(QRecursiveMutex, textCodecsMutex);
++
++static bool inputFitsIntoInt(quint64 input)
++{
++    if (input > uint{(std::numeric_limits<int>::max)()}) {
++        qCWarning(lcTextCodec, "The input data is too long (%llu > INT_MAX). "
++                               "Pass it in smaller chunks instead.", qulonglong(input));
++        return false;
++    }
++    return true;
++}
+ 
+ class TextCodecsMutexLocker
+ {
+@@ -543,6 +558,10 @@
+     if (name.isEmpty())
+         return nullptr;
+ 
++    // ensure NUL-termination:
++    const std::string name0(name.data(), size_t(name.size()));
++    // (do it outside the critical section, even if we may not need it)
++
+     const TextCodecsMutexLocker locker;
+ 
+     QCoreGlobalData *globalData = QCoreGlobalData::instance();
+@@ -559,14 +578,14 @@
+ 
+     for (TextCodecListConstIt it = globalData->allCodecs.constBegin(), cend = globalData->allCodecs.constEnd(); it != cend; ++it) {
+         QTextCodec *cursor = *it;
+-        if (qTextCodecNameMatch(cursor->name(), name)) {
++        if (qTextCodecNameMatch(cursor->name().constData(), name0.data())) {
+             if (cache)
+                 cache->insert(name, cursor);
+             return cursor;
+         }
+         QList<QByteArray> aliases = cursor->aliases();
+         for (ByteArrayListConstIt ait = aliases.constBegin(), acend = aliases.constEnd(); ait != acend; ++ait) {
+-            if (qTextCodecNameMatch(*ait, name)) {
++            if (qTextCodecNameMatch(ait->constData(), name0.data())) {
+                 cache->insert(name, cursor);
+                 return cursor;
+             }
+@@ -575,7 +594,7 @@
+ 
+     return nullptr;
+ #else
+-    return QIcuCodec::codecForNameUnlocked(name);
++    return QIcuCodec::codecForNameUnlocked(name0.data());
+ #endif
+ }
+ 
+@@ -828,13 +847,25 @@
+     The \a state of the convertor used is updated.
+ */
+ 
++/*
++//! [to-from-unicode-long-input]
++    \note if the input exceeds \c {INT_MAX}, this function does not perform
++    any conversion and returns an empty \1. For longer inputs, implement the
++    chunking on the calling side, using the overload that takes ConverterState.
++//! [to-from-unicode-long-input]
++*/
++
+ #if QT_STRINGVIEW_LEVEL < 2
+ /*!
+     Converts \a str from Unicode to the encoding of this codec, and
+     returns the result in a QByteArray.
++
++    \include qtextcodec.cpp {to-from-unicode-long-input} {QByteArray}
+ */
+ QByteArray QTextCodec::fromUnicode(const QString& str) const
+ {
++    if (!inputFitsIntoInt(str.size()))
++        return QByteArray();
+     return convertFromUnicode(str.constData(), str.length(), nullptr);
+ }
+ #endif
+@@ -845,9 +876,13 @@
+ 
+     Converts \a str from Unicode to the encoding of this codec, and
+     returns the result in a QByteArray.
++
++    \include qtextcodec.cpp {to-from-unicode-long-input} {QByteArray}
+ */
+ QByteArray QTextCodec::fromUnicode(QStringView str) const
+ {
++    if (!inputFitsIntoInt(str.size()))
++        return QByteArray();
+     return convertFromUnicode(str.data(), str.length(), nullptr);
+ }
+ 
+@@ -865,9 +900,13 @@
+ /*!
+     Converts \a a from the encoding of this codec to Unicode, and
+     returns the result in a QString.
++
++    \include qtextcodec.cpp {to-from-unicode-long-input} {QString}
+ */
+ QString QTextCodec::toUnicode(const QByteArray& a) const
+ {
++    if (!inputFitsIntoInt(a.size()))
++        return QString();
+     return convertToUnicode(a.constData(), a.length(), nullptr);
+ }
+ 
+@@ -888,9 +927,16 @@
+     \overload
+ 
+     \a s contains the string being tested for encode-ability.
++
++//! [can-encode-long-input]
++    \note if the input size exceeds \c {INT_MAX}, this function does
++    not perform any checks and returns \c false.
++//! [can-encode-long-input]
+ */
+ bool QTextCodec::canEncode(const QString& s) const
+ {
++    if (!inputFitsIntoInt(s.size()))
++        return false;
+     ConverterState state;
+     state.flags = ConvertInvalidToNull;
+     convertFromUnicode(s.constData(), s.length(), &state);
+@@ -904,9 +950,13 @@
+ 
+     Returns \c true if the Unicode string \a s can be fully encoded
+     with this codec; otherwise returns \c false.
++
++    \include qtextcodec.cpp can-encode-long-input
+ */
+ bool QTextCodec::canEncode(QStringView s) const
+ {
++    if (!inputFitsIntoInt(s.size()))
++        return false;
+     ConverterState state;
+     state.flags = ConvertInvalidToNull;
+     convertFromUnicode(s.data(), s.length(), &state);
+@@ -916,11 +966,17 @@
+     \overload
+ 
+     \a chars contains the source characters.
++
++    \include qtextcodec.cpp {to-from-unicode-long-input} {QString}
+ */
+ QString QTextCodec::toUnicode(const char *chars) const
+ {
+-    int len = qstrlen(chars);
+-    return convertToUnicode(chars, len, nullptr);
++    if (!chars)
++        return QString(); // trivially true for all encodings
++    const size_t len = strlen(chars);
++    if (!inputFitsIntoInt(len))
++        return QString();
++    return convertToUnicode(chars, int(len), nullptr);
+ }
+ 
+ 
+--- a/src/corelib/codecs/qtsciicodec.cpp
++++ b/src/corelib/codecs/qtsciicodec.cpp
+@@ -87,13 +87,13 @@
+         if (ch.row() == 0x00 && ch.cell() < 0x80) {
+             // ASCII
+             j = ch.cell();
+-        } else if ((j = qt_UnicodeToTSCII(uc[i].unicode(),
+-                                          uc[i + 1].unicode(),
+-                                          uc[i + 2].unicode()))) {
++        } else if ((i < len - 2) && (j = qt_UnicodeToTSCII(uc[i].unicode(),
++                                                           uc[i + 1].unicode(),
++                                                           uc[i + 2].unicode()))) {
+             // We have to check the combined chars first!
+             i += 2;
+-        } else if ((j = qt_UnicodeToTSCII(uc[i].unicode(),
+-                                          uc[i + 1].unicode(), 0))) {
++        } else if ((i < len - 1) && (j = qt_UnicodeToTSCII(uc[i].unicode(),
++                                                           uc[i + 1].unicode(), 0))) {
+             i++;
+         } else if ((j = qt_UnicodeToTSCII(uc[i].unicode(), 0, 0))) {
+         } else {
+--- a/src/corelib/serialization/qcborvalue.h
++++ b/src/corelib/serialization/qcborvalue.h
+@@ -43,6 +43,7 @@
+ #include <QtCore/qbytearray.h>
+ #include <QtCore/qdatetime.h>
+ #include <QtCore/qcborcommon.h>
++#include <limits>
+ #if QT_CONFIG(regularexpression)
+ #  include <QtCore/qregularexpression.h>
+ #endif
+@@ -292,9 +293,25 @@
+     static QCborValue fromCbor(QCborStreamReader &reader);
+     static QCborValue fromCbor(const QByteArray &ba, QCborParserError *error = nullptr);
+     static QCborValue fromCbor(const char *data, qsizetype len, QCborParserError *error = nullptr)
+-    { return fromCbor(QByteArray(data, int(len)), error); }
++    {
++        // QByteArray sizes are ints in Qt 5, so refuse a length that does not
++        // fit instead of letting int(len) wrap around to a negative value:
++        // QByteArray would then fall back to strlen(), reading past the end
++        // of the caller's buffer and copying the trailing bytes into the
++        // decoded value.
++        if (Q_UNLIKELY(len > qsizetype(std::numeric_limits<int>::max()))) {
++            if (error) {
++                error->offset = 0;
++                error->error.c = QCborError::DataTooLarge;
++            }
++            return QCborValue(QCborValue::Null);
++        }
++        return fromCbor(QByteArray(data, int(len)), error);
++    }
+     static QCborValue fromCbor(const quint8 *data, qsizetype len, QCborParserError *error = nullptr)
+-    { return fromCbor(QByteArray(reinterpret_cast<const char *>(data), int(len)), error); }
++    {
++        return fromCbor(reinterpret_cast<const char *>(data), len, error);
++    }
+ #endif // QT_CONFIG(cborstreamreader)
+ #if QT_CONFIG(cborstreamwriter)
+     QByteArray toCbor(EncodingOptions opt = NoTransformation);
+--- a/src/corelib/serialization/qjsoncbor.cpp
++++ b/src/corelib/serialization/qjsoncbor.cpp
+@@ -204,11 +204,17 @@
+     qint64 tag = d->elements.at(0).value;
+ 
+     switch (tag) {
+-    case qint64(QCborKnownTags::Url):
+-        // use the fullly-encoded URL form
+-        if (d->elements.at(1).type == QCborValue::String)
+-            return QUrl::fromEncoded(d->byteData(1)->asByteArrayView()).toString(QUrl::FullyEncoded);
++    case qint64(QCborKnownTags::Url): {
++        // use the fully-encoded URL form
++        Element e = d->elements.at(1);
++        const ByteData *bd = d->byteData(e);
++        if (e.type == QCborValue::String) {
++            if (!bd)
++                return QString();
++            return QUrl::fromEncoded(bd->asByteArrayView()).toString(QUrl::FullyEncoded);
++        }
+         Q_FALLTHROUGH();
++    }
+ 
+     case qint64(QCborKnownTags::DateTimeString):
+     case qint64(QCborKnownTags::ExpectedBase64url):
+--- a/src/corelib/serialization/qjsondocument.cpp
++++ b/src/corelib/serialization/qjsondocument.cpp
+@@ -356,9 +356,15 @@
+     memcpy(&root, data.constData() + sizeof(QBinaryJsonPrivate::Header),
+            sizeof(QBinaryJsonPrivate::Base));
+ 
+-    const uint size = sizeof(QBinaryJsonPrivate::Header) + root.size;
+-    if (h.tag != QJsonDocument::BinaryFormatTag || h.version != 1U || size > uint(data.size()))
++    // sizeof() is of type size_t while root.size is a 32 bit field taken
++    // straight from the input, so do the sum in 64 bits: root.size values
++    // close to UINT_MAX would otherwise wrap around and pass the check below.
++    const quint64 size64 = quint64(sizeof(QBinaryJsonPrivate::Header)) + root.size;
++    if (h.tag != QJsonDocument::BinaryFormatTag || h.version != 1U
++        || size64 > quint64(data.size())) {
+         return QJsonDocument();
++    }
++    const uint size = uint(size64);
+ 
+     std::unique_ptr<QBinaryJsonPrivate::ConstData> d
+             = qt_make_unique<QBinaryJsonPrivate::ConstData>(data.constData(), size);
+--- a/src/corelib/serialization/qxmlstream.cpp
++++ b/src/corelib/serialization/qxmlstream.cpp
+@@ -70,6 +70,7 @@
+ private:
+ #endif
+ #include <private/qmemory_p.h>
++#include <QtCore/qset.h>
+ 
+ QT_BEGIN_NAMESPACE
+ 
+@@ -1628,6 +1629,31 @@
+      return QStringRef();
+ }
+ 
++struct AttributeName
++{
++    QStringRef name;
++    QStringRef namespaceUri;
++
++    static AttributeName fromXmlAttribute(const QXmlStreamAttribute &a, bool nsProcessing)
++    {
++        if (nsProcessing)
++            return {a.name(), a.namespaceUri()};
++        else
++            return {a.qualifiedName(), a.namespaceUri()};
++    }
++
++    friend bool operator==(const AttributeName &lhs, const AttributeName &rhs) noexcept
++    {
++        return lhs.name == rhs.name
++            && lhs.namespaceUri == rhs.namespaceUri;
++    }
++    friend uint qHash(const AttributeName &key, uint seed = 0) noexcept
++    {
++        // qHashMulti() only exists from Qt 6.1 on
++        return qHash(key.namespaceUri, qHash(key.name, seed));
++    }
++};
++
+ /*
+   uses namespaceForPrefix and builds the attribute vector
+  */
+@@ -1680,6 +1706,9 @@
+ 
+     attributes.resize(n);
+ 
++    QSet<AttributeName> names;
++    names.reserve(n);
++
+     for (int i = 0; i < n; ++i) {
+         QXmlStreamAttribute &attribute = attributes[i];
+         Attribute &attrib = attributeStack[i];
+@@ -1697,15 +1726,12 @@
+             attribute.m_namespaceUri = QXmlStreamStringRef(attributeNamespaceUri);
+         }
+ 
+-        for (int j = 0; j < i; ++j) {
+-            if (attributes[j].name() == attribute.name()
+-                && attributes[j].namespaceUri() == attribute.namespaceUri()
+-                && (namespaceProcessing || attributes[j].qualifiedName() == attribute.qualifiedName()))
+-            {
+-                raiseWellFormedError(QXmlStream::tr("Attribute '%1' redefined.").arg(attribute.qualifiedName()));
+-                return;
+-            }
++        const AttributeName attributeName = AttributeName::fromXmlAttribute(attribute, namespaceProcessing);
++        if (names.contains(attributeName)) {
++            raiseWellFormedError(QXmlStream::tr("Attribute '%1' redefined.").arg(attribute.qualifiedName()));
++            return;
+         }
++        names.insert(attributeName);
+     }
+ 
+     for (int a = 0; a < dtdAttributes.size(); ++a) {
+@@ -2206,14 +2232,16 @@
+     Q_D(QXmlStreamReader);
+     if (isStartElement()) {
+         QString result;
+-        forever {
++        qsizetype nestingLevel = 1;
++        do {
+             switch (readNext()) {
+             case Characters:
+             case EntityReference:
+                 result.insert(result.size(), d->text.unicode(), d->text.size());
+                 break;
+             case EndElement:
+-                return result;
++                --nestingLevel;
++                break;
+             case ProcessingInstruction:
+             case Comment:
+                 break;
+@@ -2222,7 +2250,7 @@
+                     skipCurrentElement();
+                     break;
+                 } else if (behaviour == IncludeChildElements) {
+-                    result += readElementText(behaviour);
++                    ++nestingLevel;
+                     break;
+                 }
+                 Q_FALLTHROUGH();
+@@ -2233,7 +2261,8 @@
+                     return result;
+                 }
+             }
+-        }
++        } while (nestingLevel);
++        return result;
+     }
+     return QString();
+ }
+--- a/src/network/access/qhttpnetworkreply.cpp
++++ b/src/network/access/qhttpnetworkreply.cpp
+@@ -501,6 +501,16 @@
+             fragment.clear();
+             return -1;
+         }
++
++        // Don't let a peer that never terminates the status line make us
++        // grow 'fragment' without bound. Newer Qt versions limit the reason
++        // phrase to 1024 bytes so use the same bound here, plus a generous
++        // allowance for the rest of the line.
++        constexpr qsizetype MaxStatusLineSize = 1024 + 64;
++        if (fragment.size() > MaxStatusLineSize) {
++            fragment.clear();
++            return -1;
++        }
+     } while (haveRead == 1);
+ 
+     return bytes;
+@@ -566,6 +576,12 @@
+         } else {
+             fragment.append(c);
+             bytes++;
++
++            // Enforce the total header size limit while accumulating.
++            if (fragment.size() > maxRawHeaderSize()) {
++                fragment.clear();
++                return -1;
++            }
+ 
+             if (c == '\n') {
+                 // check for possible header endings. As per HTTP rfc,
+--- a/src/network/access/qhttpnetworkreply_p.h
++++ b/src/network/access/qhttpnetworkreply_p.h
+@@ -67,6 +67,7 @@
+ #include <QtNetwork/qnetworkrequest.h>
+ #include <QtNetwork/qnetworkreply.h>
+ #include <qbuffer.h>
++#include <limits>
+ 
+ #include <private/qobject_p.h>
+ #include <private/qhttpnetworkheader_p.h>
+@@ -197,6 +198,12 @@
+     qint64 readStatus(QAbstractSocket *socket);
+     bool parseStatus(const QByteArray &status);
+     qint64 readHeader(QAbstractSocket *socket);
++    qsizetype maxRawHeaderSize() const {
++        constexpr qsizetype TrailingLineEndings = 4;
++        if (maxTotalSize > (std::numeric_limits<qsizetype>::max)() - TrailingLineEndings)
++            return (std::numeric_limits<qsizetype>::max)();
++        return maxTotalSize + TrailingLineEndings;
++    }
+     void parseHeader(const QByteArray &header);
+     qint64 readBody(QAbstractSocket *socket, QByteDataBuffer *out);
+     qint64 readBodyVeryFast(QAbstractSocket *socket, char *b);
+@@ -281,6 +288,8 @@
+     int initializeInflateStream();
+     qint64 uncompressBodyData(QByteDataBuffer *in, QByteDataBuffer *out);
+ #endif
++
++    qsizetype maxTotalSize = 256 * 1024;
+ };
+ 
+ 
+--- a/src/network/kernel/qauthenticator.cpp
++++ b/src/network/kernel/qauthenticator.cpp
+@@ -658,6 +658,8 @@
+         const char *start = d;
+         while (d < end && *d != '=')
+             ++d;
++        if (d >= end)
++            break;
+         QByteArray key = QByteArray(start, d - start);
+         ++d;
+         if (d >= end)
+@@ -689,7 +691,8 @@
+         }
+         while (d < end && *d != ',')
+             ++d;
+-        ++d;
++        if (d < end)
++            ++d;
+         options[key] = value;
+     }
+ 
+@@ -975,6 +978,8 @@
+ const int blockSize = 64; //As per RFC2104 Block-size is 512 bits
+ const quint8 respversion = 1;
+ const quint8 hirespversion = 1;
++// FILETIME: two 32-bit values = 8 bytes (MS-DTYP section 2.3.3)
++static constexpr quint16 NtlmFileTimeSize = 8;
+ 
+ /* usage:
+    // fill up ctx with what we know.
+@@ -1332,24 +1337,29 @@
+ static QByteArray qExtractServerTime(const QByteArray& targetInfoBuff)
+ {
+     QByteArray timeArray;
+-    QDataStream ds(targetInfoBuff);
+-    ds.setByteOrder(QDataStream::LittleEndian);
+-
++    const char *ptr = targetInfoBuff.constBegin();
++    const char *end = targetInfoBuff.constEnd();
+     quint16 avId;
+     quint16 avLen;
+ 
+-    ds >> avId;
+-    ds >> avLen;
+-    while(avId != 0) {
+-        if(avId == AVTIMESTAMP) {
+-            timeArray.resize(avLen);
+-            //avLen size of QByteArray is allocated
+-            ds.readRawData(timeArray.data(), avLen);
++    while (end - ptr >= 4) {
++        avId = qFromLittleEndian<quint16>(ptr + 0);
++        avLen = qFromLittleEndian<quint16>(ptr + 2);
++        ptr += 4;
++
++        if (avId == AVTIMESTAMP) {
++            if (avLen != NtlmFileTimeSize)
++                break;
++            if (end - ptr < NtlmFileTimeSize)
++                break;
++
++            timeArray = QByteArray(ptr, NtlmFileTimeSize);
+             break;
+         }
+-        ds.skipRawData(avLen);
+-        ds >> avId;
+-        ds >> avLen;
++
++        if (avLen > end - ptr)
++            break;
++        ptr += avLen;
+     }
+     return timeArray;
+ }
+@@ -1466,14 +1476,16 @@
+     ds >> ch.targetInfo;
+ 
+     if (ch.targetName.len > 0) {
+-        if (ch.targetName.len + ch.targetName.offset > (unsigned)data.size())
++        const quint64 targetNameEnd = quint64(ch.targetName.offset) + ch.targetName.len;
++        if (targetNameEnd > quint64(data.size()))
+             return false;
+ 
+         ch.targetNameStr = qStringFromUcs2Le(data.mid(ch.targetName.offset, ch.targetName.len));
+     }
+ 
+     if (ch.targetInfo.len > 0) {
+-        if (ch.targetInfo.len + ch.targetInfo.offset > (unsigned)data.size())
++        const quint64 targetInfoEnd = quint64(ch.targetInfo.offset) + ch.targetInfo.len;
++        if (targetInfoEnd > quint64(data.size()))
+             return false;
+ 
+         ch.targetInfoBuff = data.mid(ch.targetInfo.offset, ch.targetInfo.len);
+@@ -1626,6 +1638,7 @@
+ static QByteArray qSspiContinue(QAuthenticatorPrivate *ctx, QAuthenticatorPrivate::Method method,
+                                   const QString &host, const QByteArray &challenge)
+ {
++    Q_UNUSED(method);
+     QByteArray result;
+     SecBuffer challengeBuf;
+     SecBuffer responseBuf;
+@@ -1653,9 +1666,7 @@
+     responseBuf.pvBuffer   = nullptr;
+     responseBuf.cbBuffer   = 0;
+ 
+-    // Calculate target (SPN for Negotiate, empty for NTLM)
+-    std::wstring targetNameW = (method == QAuthenticatorPrivate::Negotiate
+-                                ? QLatin1String("HTTP/") + host : QString()).toStdWString();
++    const std::wstring targetNameW = QString(QLatin1String("HTTP/") + host).toStdWString();
+ 
+     // Generate our challenge-response message
+     SECURITY_STATUS secStatus = pSecurityFunctionTable->InitializeSecurityContext(
+--- a/src/network/ssl/qsslsocket_p.h
++++ b/src/network/ssl/qsslsocket_p.h
+@@ -59,6 +59,7 @@
+ #include "qsslkey.h"
+ #include "qsslconfiguration_p.h"
+ #include "qocspresponse.h"
++#include "qasn1element_p.h"
+ #ifndef QT_NO_OPENSSL
+ #include <private/qsslcontext_openssl_p.h>
+ #else
+@@ -232,6 +233,7 @@
+ #if QT_CONFIG(securetransport) || QT_CONFIG(schannel)
+ // Implemented in qsslsocket_qt.cpp
+ QByteArray _q_makePkcs12(const QList<QSslCertificate> &certs, const QSslKey &key, const QString &passPhrase);
++QAsn1Element _q_PKCS12_key(const QSslKey &key);
+ #endif
+ 
+ QT_END_NAMESPACE
+--- a/src/network/ssl/qsslsocket_qt.cpp
++++ b/src/network/ssl/qsslsocket_qt.cpp
+@@ -172,7 +172,7 @@
+     return ba;
+ }
+ 
+-static QAsn1Element _q_PKCS12_key(const QSslKey &key)
++QAsn1Element _q_PKCS12_key(const QSslKey &key)
+ {
+     Q_ASSERT(key.algorithm() == QSsl::Rsa || key.algorithm() == QSsl::Dsa);
+ 
+--- a/src/network/ssl/qsslsocket_schannel.cpp
++++ b/src/network/ssl/qsslsocket_schannel.cpp
+@@ -51,6 +51,7 @@
+ #include <QtCore/qoperatingsystemversion.h>
+ #include <QtCore/qregularexpression.h>
+ #include <QtCore/qdatastream.h>
++#include <QtCore/qcryptographichash.h>
+ #include <QtCore/qmutex.h>
+ 
+ #define SECURITY_WIN32
+@@ -623,6 +624,68 @@
+     return req;
+ }
+ 
++// Associates the private key with the certificate context through the modern
++// NCrypt key storage provider, under a name derived from the certificate.
++// The container is created once and reused by every connection, instead of the
++// legacy CryptoAPI import writing a new ~4 KB key container file to disk for
++// each connection (CVE-2025-6338).
++static void attachPrivateKeyToCertificate(PCCERT_CONTEXT context, const QString &keyName,
++                                          const QSslKey &privateKey)
++{
++    Q_ASSERT(context);
++    Q_ASSERT(!keyName.isEmpty());
++
++    QAsn1Element elem = _q_PKCS12_key(privateKey);
++    QByteArray buffer;
++    QDataStream stream(&buffer, QIODevice::WriteOnly);
++    elem.write(stream);
++
++    NCRYPT_PROV_HANDLE provider = 0;
++    SECURITY_STATUS status = NCryptOpenStorageProvider(&provider, MS_KEY_STORAGE_PROVIDER, 0);
++    if (status != SEC_E_OK) {
++        qCWarning(lcSsl) << "Failed to open ncrypt storage provider:"
++                         << schannelErrorToString(status);
++        return;
++    }
++    const auto freeProvider = qScopeGuard([provider]() { NCryptFreeObject(provider); });
++
++    NCryptBuffer nameBuffer{ ULONG((keyName.size() + 1) * sizeof(char16_t)),
++                             NCRYPTBUFFER_PKCS_KEY_NAME,
++                             reinterpret_cast<void *>(const_cast<ushort *>(keyName.utf16())) };
++    NCryptBufferDesc bufferDesc{ NCRYPTBUFFER_VERSION, 1, &nameBuffer };
++    NCRYPT_KEY_HANDLE ncryptKey = 0;
++    status = NCryptImportKey(provider, 0, NCRYPT_PKCS8_PRIVATE_KEY_BLOB, &bufferDesc, &ncryptKey,
++                             reinterpret_cast<PBYTE>(buffer.data()), ULONG(buffer.size()),
++                             NCRYPT_OVERWRITE_KEY_FLAG);
++    if (status != SEC_E_OK) {
++        qCWarning(lcSsl) << "Failed to import private key:" << schannelErrorToString(status);
++        return;
++    }
++    const auto freeKey = qScopeGuard([ncryptKey]() { NCryptFreeObject(ncryptKey); });
++
++    CERT_CONTEXT *mutableContext = const_cast<CERT_CONTEXT *>(context);
++    CRYPT_DATA_BLOB keyBlob = { sizeof(ncryptKey), reinterpret_cast<PBYTE>(&ncryptKey) };
++    if (!CertSetCertificateContextProperty(mutableContext, CERT_NCRYPT_KEY_HANDLE_PROP_ID, 0,
++                                           &keyBlob)) {
++        qErrnoWarning(int(GetLastError()), "Failed to set ncrypt handle property.");
++        return;
++    }
++
++    CRYPT_KEY_PROV_INFO provInfo{
++        reinterpret_cast<LPWSTR>(const_cast<ushort *>(keyName.utf16())),
++        const_cast<LPWSTR>(MS_KEY_STORAGE_PROVIDER),
++        0,
++        CERT_SET_KEY_PROV_HANDLE_PROP_ID | CERT_SET_KEY_CONTEXT_PROP_ID,
++        0,
++        nullptr,
++        0,
++    };
++    if (!CertSetCertificateContextProperty(mutableContext, CERT_KEY_PROV_INFO_PROP_ID,
++                                           CERT_SET_PROPERTY_INHIBIT_PERSIST_FLAG, &provInfo)) {
++        qErrnoWarning(int(GetLastError()), "Failed to set key provider info property.");
++    }
++}
++
+ bool QSslSocketBackendPrivate::acquireCredentialsHandle()
+ {
+     Q_ASSERT(schannelState == SchannelState::InitializeHandshake);
+@@ -681,6 +744,19 @@
+                                                                    ->pCertContext);
+         certsCount = 1;
+         Q_ASSERT(localCertContext);
++
++        // The private key imported together with the store is not persisted, so
++        // Schannel cannot use it directly. Attach a key stored by NCrypt under a
++        // stable name instead: it is written to disk only once per certificate
++        // and reused by all connections.
++        const QList<QSslCertificate> &localChain = configuration.localCertificateChain;
++        if (!localChain.isEmpty() && !configuration.privateKey.isNull()) {
++            const QStringList commonNames = localChain.first().subjectInfo(QSslCertificate::CommonName);
++            const QString keyName = commonNames.isEmpty()
++                    ? QString::fromLatin1(localChain.first().digest(QCryptographicHash::Sha1).toHex())
++                    : commonNames.first();
++            attachPrivateKeyToCertificate(localCertContext, keyName, configuration.privateKey);
++        }
+     }
+ 
+     SCHANNEL_CRED cred{
+@@ -1722,7 +1798,13 @@
+         CRYPT_DATA_BLOB pfxBlob;
+         pfxBlob.cbData = DWORD(pkcs12.length());
+         pfxBlob.pbData = reinterpret_cast<unsigned char *>(pkcs12.data());
+-        return QHCertStorePointer(PFXImportCertStore(&pfxBlob, passphrase, 0));
++        // Import with Cryptography API: Next Generation (CNG) and request that
++        // the private key is not persisted to disk. With the legacy import the
++        // CSP creates a new ~4 KB key container file under
++        // %APPDATA%\Microsoft\Crypto\RSA\<SID> for every connection that uses a
++        // local certificate, and never cleans it up (CVE-2025-6338).
++        constexpr DWORD importFlags = PKCS12_ALWAYS_CNG_KSP | PKCS12_NO_PERSIST_KEY;
++        return QHCertStorePointer(PFXImportCertStore(&pfxBlob, passphrase, importFlags));
+     };
+ 
+     if (!configuration.localCertificateChain.isEmpty()) {
+--- a/src/xml/dom/qdom.cpp
++++ b/src/xml/dom/qdom.cpp
+@@ -60,6 +60,7 @@
+ #include <qvariant.h>
+ #include <qshareddata.h>
+ #include <qdebug.h>
++#include <utility>
+ #include <qxmlstream.h>
+ #include <private/qduplicatetracker_p.h>
+ #include <private/qstringiterator_p.h>
+@@ -127,7 +128,7 @@
+  *
+  **************************************************************/
+ QDomImplementation::InvalidDataPolicy QDomImplementationPrivate::invalidDataPolicy
+-    = QDomImplementation::AcceptInvalidChars;
++    = QDomImplementation::ReturnNullNode;
+ 
+ // [5] Name ::= (Letter | '_' | ':') (NameChar)*
+ 
+@@ -595,10 +596,11 @@
+     in QDomDocument is called with invalid data.
+     \value AcceptInvalidChars The data should be stored in the DOM object
+         anyway. In this case the resulting XML document might not be well-formed.
+-        This is the default value and QDom's behavior in Qt < 4.1.
++        This was the default value and QDom's behavior prior to Qt 6.12.
+     \value DropInvalidChars The invalid characters should be removed from
+         the data.
+     \value ReturnNullNode The factory function should return a null node.
++        This is the default value since Qt 6.12.
+ 
+     \sa setInvalidDataPolicy(), invalidDataPolicy()
+ */
+@@ -992,16 +994,21 @@
+ 
+ QDomNodePrivate::~QDomNodePrivate()
+ {
+-    QDomNodePrivate* p = first;
+-    QDomNodePrivate* n;
+-
+-    while (p) {
+-        n = p->next;
+-        if (!p->ref.deref())
+-            delete p;
+-        else
+-            p->setNoParent();
+-        p = n;
++    QDomNodePrivate *p = this;
++
++    // post-order depth-first-search; visitation is deletion (avoids recursion)
++    while (true) {
++        if (QDomNodePrivate *c = p->first) {
++            p->first = c->next;          // peel firstChild off p
++            if (c->ref.deref())
++                c->setNoParent();        // survivor: detach, don't descend
++            else
++                p = c;                   // descend; c's parent() remembers p
++        } else {                         // p ran out of children (= is a leaf now)
++            if (p == this)
++                break;                   // we're done, don't `delete this`
++            delete std::exchange(p, p->parent());  // deletes and ascends
++        }
+     }
+     first = nullptr;
+     last = nullptr;
+@@ -1410,16 +1417,40 @@
+     qNormalizeNode(this);
+ }
+ 
+-/*! \internal
+-  \a depth is used for indentation, it seems.
+- */
+-void QDomNodePrivate::save(QTextStream& s, int depth, int indent) const
+-{
+-    const QDomNodePrivate* n = first;
+-    while (n) {
+-        n->save(s, depth, indent);
+-        n = n->next;
+-    }
++void QDomNodePrivate::saveSubTree(const QDomNodePrivate *n, QTextStream &s,
++                                  int depth, int indent) const
++{
++    if (!n)
++        return;
++
++    const QDomNodePrivate *root = n->first;
++    n->save(s, depth, indent);
++    if (root) {
++        const int branchDepth = depth + 1;
++        int layerDepth = 0;
++        while (root) {
++            root->save(s, layerDepth + branchDepth, indent);
++            // A flattened (non-recursive) depth-first walk through the node tree.
++            if (root->first) {
++                layerDepth ++;
++                root = root->first;
++                continue;
++            }
++            root->afterSave(s, layerDepth + branchDepth, indent);
++            const QDomNodePrivate *prev = root;
++            root = root->next;
++            // Close QDomElementPrivate groups
++            while (!root && prev && (layerDepth > 0)) {
++                root = prev->parent();
++                layerDepth --;
++                root->afterSave(s, layerDepth + branchDepth, indent);
++                prev = root;
++                root = root->next;
++            }
++        }
++        Q_ASSERT(layerDepth == 0);
++    }
++    n->afterSave(s, depth, indent);
+ }
+ 
+ void QDomNodePrivate::setLocation(int lineNumber, int columnNumber)
+@@ -2208,7 +2239,7 @@
+     if(isDocument())
+         static_cast<const QDomDocumentPrivate *>(impl)->saveDocument(stream, indent, encodingPolicy);
+     else
+-        IMPL->save(stream, 1, indent);
++        IMPL->saveSubTree(IMPL, stream, 1, indent);
+ }
+ 
+ /*!
+@@ -3117,11 +3148,11 @@
+ 
+         QHash<QString, QDomNodePrivate *>::const_iterator it2 = notations->map.constBegin();
+         for (; it2 != notations->map.constEnd(); ++it2)
+-            (*it2)->save(s, 0, indent);
++            (*it2)->saveSubTree(*it2, s, 0, indent);
+ 
+         QHash<QString, QDomNodePrivate *>::const_iterator it = entities->map.constBegin();
+         for (; it != entities->map.constEnd(); ++it)
+-            (*it)->save(s, 0, indent);
++            (*it)->saveSubTree(*it, s, 0, indent);
+ 
+         s << ']';
+     }
+@@ -4153,13 +4184,25 @@
+             if (indent != -1)
+                 s << Qt::endl;
+         }
+-        QDomNodePrivate::save(s, depth + 1, indent); if (!last->isText())
+-            s << QString(indent < 1 ? 0 : depth * indent, QLatin1Char(' '));
+-
+-        s << "</" << qName << '>';
+     } else {
+         s << "/>";
+     }
++}
++
++void QDomElementPrivate::afterSave(QTextStream &s, int depth, int indent) const
++{
++    if (last) {
++        QString qName(name);
++
++        if (!prefix.isEmpty())
++            qName = prefix + QLatin1Char(':') + name;
++
++        if (!last->isText())
++            s << QString(indent < 1 ? 0 : depth * indent, QLatin1Char(' '));
++
++        s << "</" << qName << '>';
++    }
++
+     if (!(next && next->isText())) {
+         /* -1 disables new lines. */
+         if (indent != -1)
+@@ -6015,7 +6058,7 @@
+                 type->save(s, 0, indent);
+                 doc = true;
+             }
+-            n->save(s, 0, indent);
++            n->saveSubTree(n, s, 0, indent);
+             n = n->next;
+         }
+     }
+@@ -6049,7 +6092,7 @@
+ 
+         // Now we serialize all the nodes after the faked XML declaration(the PI).
+         while(startNode) {
+-            startNode->save(s, 0, indent);
++            startNode->saveSubTree(startNode, s, 0, indent);
+             startNode = startNode->next;
+         }
+     }
+--- a/src/xml/dom/qdom_p.h
++++ b/src/xml/dom/qdom_p.h
+@@ -144,7 +144,9 @@
+ 
+     virtual QDomNode::NodeType nodeType() const { return QDomNode::BaseNode; }
+ 
+-    virtual void save(QTextStream &, int, int) const;
++    void saveSubTree(const QDomNodePrivate *n, QTextStream &s, int depth, int indent) const;
++    virtual void save(QTextStream &, int, int) const {}
++    virtual void afterSave(QTextStream &, int, int) const {}
+ 
+     void setLocation(int lineNumber, int columnNumber);
+ 
+@@ -363,6 +365,7 @@
+     QDomNode::NodeType nodeType() const override { return QDomNode::ElementNode; }
+     QDomNodePrivate *cloneNode(bool deep = true) override;
+     virtual void save(QTextStream &s, int, int) const override;
++    virtual void afterSave(QTextStream &s, int, int) const override;
+ 
+     // Variables
+     QDomNamedNodeMapPrivate *m_attr;
+--- a/src/xml/dom/qdomhelpers.cpp
++++ b/src/xml/dom/qdomhelpers.cpp
+@@ -387,6 +387,8 @@
+     } else {
+         n.reset(doc->createTextNode(characters));
+     }
++    if (!n)
++        return false;
+     n->setLocation(locator->line(), locator->column());
+     node->appendChild(n.data());
+     n.take();
+@@ -409,6 +411,8 @@
+ bool QDomBuilder::skippedEntity(const QString &name)
+ {
+     QDomNodePrivate *n = doc->createEntityReference(name);
++    if (!n)
++        return false;
+     n->setLocation(locator->line(), locator->column());
+     node->appendChild(n);
+     return true;
+@@ -442,6 +446,8 @@
+ {
+     QDomNodePrivate *n;
+     n = doc->createComment(characters);
++    if (!n)
++        return false;
+     n->setLocation(locator->line(), locator->column());
+     node->appendChild(n);
+     return true;
+--- a/src/xml/sax/qxml.cpp
++++ b/src/xml/sax/qxml.cpp
+@@ -54,6 +54,7 @@
+ #include "qmap.h"
+ #include "qhash.h"
+ #include "qstack.h"
++#include <QtCore/qvarlengtharray.h>
+ #include <qdebug.h>
+ 
+ #if QT_DEPRECATED_SINCE(5, 15)
+@@ -2555,6 +2556,78 @@
+         parseStack = new QStack<ParseState>;
+ }
+ 
++/*!
++    \internal
++
++    A helper function that executes the topmost function from the
++    stack. Returns the result of the execution
++*/
++bool QXmlSimpleReaderPrivate::resumeSuspendedCall()
++{
++    if (!parseStack->isEmpty()) {
++        ParseFunction function = parseStack->top().function;
++        if (function == &QXmlSimpleReaderPrivate::eat_ws) {
++            parseStack->pop();
++#if defined(QT_QXML_DEBUG)
++            qDebug("QXmlSimpleReader: eat_ws (cont)");
++#endif
++        }
++        return (this->*function)();
++    }
++    return true; // nothing to execute
++}
++
++constexpr int ItemInitState = 0;
++
++/*!
++    \internal
++
++    Returns the new state of the parser or -1 in case of an error.
++*/
++int QXmlSimpleReaderPrivate::tryUnwindParseStack(ParseState::ParseFunction func)
++{
++    int state;
++    if (parseStack == nullptr || parseStack->isEmpty()) {
++        state = ItemInitState;
++    } else {
++        state = parseStack->pop().state;
++#if defined(QT_QXML_DEBUG)
++        qDebug("QXmlSimpleReader: %s (cont) in state %d",
++               func == &QXmlSimpleReaderPrivate::parseProlog ?       "parseProlog" :
++               func == &QXmlSimpleReaderPrivate::parseElement ?      "parseElement" :
++               func == &QXmlSimpleReaderPrivate::parseContent ?      "parseContent" :
++               func == &QXmlSimpleReaderPrivate::parseMisc ?         "parseMisc" :
++               func == &QXmlSimpleReaderPrivate::parsePI ?           "parsePI" :
++               func == &QXmlSimpleReaderPrivate::parseDoctype ?      "parseDoctype" :
++               func == &QXmlSimpleReaderPrivate::parseExternalID ?   "parseExternalID" :
++               func == &QXmlSimpleReaderPrivate::parseMarkupdecl ?   "parseMarkupdecl" :
++               func == &QXmlSimpleReaderPrivate::parsePEReference ?  "parsePEReference" :
++               func == &QXmlSimpleReaderPrivate::parseAttlistDecl ?  "parseAttlistDecl" :
++               func == &QXmlSimpleReaderPrivate::parseAttType ?      "parseAttType" :
++               func == &QXmlSimpleReaderPrivate::parseAttValue ?     "parseAttValue" :
++               func == &QXmlSimpleReaderPrivate::parseElementDecl ?  "parseElementDecl" :
++               func == &QXmlSimpleReaderPrivate::parseNotationDecl ? "parseNotationDecl" :
++               func == &QXmlSimpleReaderPrivate::parseChoiceSeq ?    "parseChoiceSeq" :
++               func == &QXmlSimpleReaderPrivate::parseEntityDecl ?   "parseEntityDecl" :
++               func == &QXmlSimpleReaderPrivate::parseEntityValue ?  "parseEntityValue" :
++               func == &QXmlSimpleReaderPrivate::parseComment ?      "parseComment" :
++               func == &QXmlSimpleReaderPrivate::parseAttribute ?    "parseAttribute" :
++               func == &QXmlSimpleReaderPrivate::parseName ?         "parseName" :
++               func == &QXmlSimpleReaderPrivate::parseNmtoken ?      "parseNmtoken" :
++               func == &QXmlSimpleReaderPrivate::parseReference ?    "parseReference" :
++               func == &QXmlSimpleReaderPrivate::parseString ?       "parseString" :
++               /* else */                                            "<unknown function>",
++               state);
++#endif
++        if (!resumeSuspendedCall()) {
++            parseFailed(func, state);
++            return -1;
++        }
++    }
++
++    return state;
++}
++
+ /*********************************************
+  *
+  * QXmlSimpleReader
+@@ -2858,6 +2931,20 @@
+ 
+     Note that this class is now deprecated, please use QXmlStreamReader or
+     QDomDocument for reading XML files.
++
++    \section1 Entity expansion limit
++
++    QXmlSimpleReader enforces a limit of \c {4096} characters when expanding
++    general and parameter entities. If any entity expands past this limit, the
++    document is considered to be malformed, and an error is raised. This limit
++    can be adjusted using the
++    \e {http://qt-project.org/xml/properties/entity-expansion-limit} property.
++
++    See \l {QXmlSimpleReader::}{setProperty()} for an example of how to apply
++    a new limit.
++
++    \note This limit is only applicable to the internal entities. Use
++    QXmlEntityResolver to handle external entities.
+ */
+ 
+ static inline bool is_S(QChar ch)
+@@ -3032,27 +3119,81 @@
+     }
+ }
+ 
+-/*! \reimp
+-*/
+-void* QXmlSimpleReader::property(const QString&, bool *ok) const
+-{
++constexpr const char *SaxEntityExpansionLimitProperty =
++        "http://qt-project.org/xml/properties/entity-expansion-limit";
++
++/*!
++    \reimp
++
++    Returns the value of the property \a name and sets \a ok to \c {true} if the
++    property exists. Otherwise sets \a ok to \c {false} and returns \c nullptr.
++
++    The only supported property is
++    \e {http://qt-project.org/xml/properties/entity-expansion-limit}. The
++    returned value is not a pointer to the limit, but the limit itself, stored
++    in the \c {void *}. Convert it back to an integer using \l qintptr, and
++    never dereference it.
++
++    \code
++    QXmlSimpleReader reader;
++    bool ok = false;
++    void *value =
++        reader.property("http://qt-project.org/xml/properties/entity-expansion-limit", &ok);
++    if (ok) {
++        const qintptr limit = reinterpret_cast<qintptr>(value);
++        qDebug() << "The entity expansion limit is" << limit;
++    }
++    \endcode
++*/
++void* QXmlSimpleReader::property(const QString &name, bool *ok) const
++{
++    if (name == QLatin1String(SaxEntityExpansionLimitProperty)) {
++        if (ok)
++            *ok = true;
++        Q_D(const QXmlSimpleReader);
++        return reinterpret_cast<void *>(qintptr(d->entityCharacterLimit));
++    }
++
+     if (ok)
+         *ok = false;
+     return nullptr;
+ }
+ 
+-/*! \reimp
+-*/
+-void QXmlSimpleReader::setProperty(const QString&, void*)
+-{
+-}
+-
+ /*!
+     \reimp
+-*/
+-bool QXmlSimpleReader::hasProperty(const QString&) const
+-{
+-    return false;
++
++    Sets the property \a name to \a value.
++
++    The only supported property is
++    \e {http://qt-project.org/xml/properties/entity-expansion-limit}. The
++    input value is not a pointer to the limit, but the limit itself, converted
++    to \c {void *} via \l qintptr. Values that are not positive or do not fit
++    into an \c int are ignored.
++
++    \code
++    QXmlSimpleReader reader;
++    const qintptr limit = 1024;
++    reader.setProperty("http://qt-project.org/xml/properties/entity-expansion-limit",
++                       reinterpret_cast<void *>(limit));
++    \endcode
++*/
++void QXmlSimpleReader::setProperty(const QString &name, void *value)
++{
++    if (name == QLatin1String(SaxEntityExpansionLimitProperty)) {
++        const qintptr limit = reinterpret_cast<qintptr>(value);
++        if (limit > 0 && limit <= INT_MAX) {
++            Q_D(QXmlSimpleReader);
++            d->entityCharacterLimit = int(limit);
++        }
++    }
++}
++
++/*!
++    \reimp
++*/
++bool QXmlSimpleReader::hasProperty(const QString &name) const
++{
++    return name == QLatin1String(SaxEntityExpansionLimitProperty);
+ }
+ 
+ /*!
+@@ -3211,9 +3352,7 @@
+ {
+     Q_D(QXmlSimpleReader);
+ 
+-    d->literalEntitySizes.clear();
+-    d->referencesToOtherEntities.clear();
+-    d->expandedSizes.clear();
++    d->includedParameterEntitySize = 0;
+ 
+     if (incremental) {
+         d->initIncrementalParsing();
+@@ -3335,6 +3474,113 @@
+         }
+     }
+     return true;
++}
++
++/*
++    Parses parts of the document that can potentially recurse.
++    For example, when parsing an element, we can have:
++      element -> content -> element -> content -> ...
++
++    Instead of recursing into the parse*() calls, this method creates a local
++    stack of calls.
++*/
++bool QXmlSimpleReaderPrivate::parseNestedFrames(FrameType outermost)
++{
++    QVarLengthArray<FrameState, 16> frames;
++
++    const auto frameTypeToFunc = [](FrameType t) -> ParseFunction {
++        switch (t) {
++        case FrameType::Element:
++            return &QXmlSimpleReaderPrivate::parseElement;
++        case FrameType::Content:
++            return &QXmlSimpleReaderPrivate::parseContent;
++        case FrameType::ChoiceSeq:
++            return &QXmlSimpleReaderPrivate::parseChoiceSeq;
++        }
++        Q_UNREACHABLE();        return nullptr;
++    };
++
++    // Suspends frames[0..last], innermost first, so the outermost ends up on
++    // top of parseStack.
++    const auto suspendFrames = [&frames, &frameTypeToFunc, this](qsizetype last) {
++        for (qsizetype i = last; i >= 0; --i)
++            parseFailed(frameTypeToFunc(frames[i].frame), frames[i].state);
++    };
++
++    const auto enterFrame = [this, &frames](FrameType t) {
++        if (t == FrameType::Content)
++            contentCharDataRead = false;
++        frames.append({t, ItemInitState});
++    };
++
++    if (parseStack == nullptr || parseStack->isEmpty()) {
++        enterFrame(outermost);
++    } else {
++        // Continuing an incremental parse: parseStack holds the state of this
++        // frame, then the states of the frames that were nested inside it,
++        // outermost first, and finally the function that ran out of data.
++        Q_ASSERT(parseStack->top().function == frameTypeToFunc(outermost));
++        frames.append({outermost, parseStack->pop().state});
++        while (!parseStack->isEmpty()) {
++            const ParseFunction func = parseStack->top().function;
++            if (func == &QXmlSimpleReaderPrivate::parseElement)
++                frames.append({FrameType::Element, parseStack->pop().state});
++            else if (func == &QXmlSimpleReaderPrivate::parseContent)
++                frames.append({FrameType::Content, parseStack->pop().state});
++            else if (func == &QXmlSimpleReaderPrivate::parseChoiceSeq)
++                frames.append({FrameType::ChoiceSeq, parseStack->pop().state});
++            else
++                break;
++        }
++        // Now all the potentially recursing calls are added to frames
++#if defined(QT_QXML_DEBUG)
++        qDebug("QXmlSimpleReader: parseNestedFrames (cont) with %lld frames",
++               qlonglong(frames.size()));
++#endif
++        if (!resumeSuspendedCall()) {
++            suspendFrames(frames.size() - 1);
++            return false;
++        }
++    }
++
++    const auto stepFrame = [this](FrameState &innermost) {
++        switch (innermost.frame) {
++        case FrameType::Content:
++            return parseContentFrame(innermost.state);
++        case FrameType::Element:
++            return parseElementFrame(innermost.state);
++        case FrameType::ChoiceSeq:
++            return parseChoiceSeqFrame(innermost.state);
++        }
++        Q_UNREACHABLE();        return FrameParseResult::Failed;
++    };
++
++    while (true) {
++        switch (stepFrame(frames.back())) {
++        case FrameParseResult::EnterContent:
++            enterFrame(FrameType::Content);
++            break;
++        case FrameParseResult::EnterElement:
++            enterFrame(FrameType::Element);
++            break;
++        case FrameParseResult::EnterChoiceSeq:
++            enterFrame(FrameType::ChoiceSeq);
++            break;
++        case FrameParseResult::Done:
++            frames.removeLast();
++            if (frames.isEmpty())
++                return true;
++            break;
++        case FrameParseResult::Failed:
++            // The innermost frame either ran out of data while parsing
++            // incrementally, in which case it has saved its own state
++            // already and only the frames around it still need to save
++            // theirs, or it reported a parse error, in which case no state
++            // is saved at all.
++            suspendFrames(frames.size() - 2);
++            return false;
++        }
++    }
+ }
+ 
+ //
+@@ -3450,32 +3696,17 @@
+         { EatWS,  Lt,    -1,    -1,    -1,       -1,       -1      }, // PInstr
+         { EatWS,  Lt,    -1,    -1,    -1,       -1,       -1      }  // PInstrR
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+     if (parseStack == nullptr|| parseStack->isEmpty()) {
+         xmldecl_possible = true;
+         doctype_read = false;
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseProlog (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseProlog, state);
+-                return false;
+-            }
+-        }
+-    }
++    }
++
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseProlog);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -3606,6 +3837,17 @@
+ */
+ bool QXmlSimpleReaderPrivate::parseElement()
+ {
++    return parseNestedFrames(FrameType::Element);
++}
++
++/*
++    Parses the element, except its content.
++    Returns FrameParseResult::EnterContent when it reaches the content, so that
++    parseNestedFrames() could call parseContentFrame() from the outer loop.
++    Continues parsing the element when its content is handled.
++*/
++QXmlSimpleReaderPrivate::FrameParseResult QXmlSimpleReaderPrivate::parseElementFrame(int &state)
++{
+     const int Init             =  0;
+     const int ReadName         =  1;
+     const int Ws1              =  2;
+@@ -3641,30 +3883,8 @@
+         { Ws3,       Attrib,      STagEnd,     EmptyTag,    -1        }, // AttribPro
+         { -1,        Attrib,      STagEnd,     EmptyTag,    -1        }  // Ws3
+     };
+-    int state;
++    static_assert(Init == ItemInitState, "");
+     int input;
+-
+-    if (parseStack == nullptr|| parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseElement (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseElement, state);
+-                return false;
+-            }
+-        }
+-    }
+ 
+     for (;;) {
+         switch (state) {
+@@ -3678,23 +3898,23 @@
+                 break;
+             case ETagBegin2:
+                 if (!processElementETagBegin2())
+-                    return false;
++                    return FrameParseResult::Failed;
+                 break;
+             case Attrib:
+                 if (!processElementAttribute())
+-                    return false;
++                    return FrameParseResult::Failed;
+                 state = AttribPro;
+                 break;
+             case Done:
+-                return true;
++                return FrameParseResult::Done;
+             case -1:
+                 reportParseError(QLatin1String(XMLERR_ERRORPARSINGELEMENT));
+-                return false;
++                return FrameParseResult::Failed;
+         }
+ 
+         if (atEnd()) {
+             unexpectedEof(&QXmlSimpleReaderPrivate::parseElement, state);
+-            return false;
++            return FrameParseResult::Failed;
+         }
+         if (fastDetermineNameChar(c) == NameBeginning) {
+             input = InpNameBe;
+@@ -3714,7 +3934,7 @@
+                 parseName_useRef = false;
+                 if (!parseName()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseElement, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case Ws1:
+@@ -3722,7 +3942,7 @@
+             case Ws3:
+                 if (!eat_ws()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseElement, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case STagEnd:
+@@ -3733,23 +3953,20 @@
+                         namespaceSupport.processName(tags.top(), false, uri, lname);
+                         if (!contentHnd->startElement(uri, lname, tags.top(), attList)) {
+                             reportParseError(contentHnd->errorString());
+-                            return false;
++                            return FrameParseResult::Failed;
+                         }
+                     } else {
+                         if (!contentHnd->startElement(QString(), QString(), tags.top(), attList)) {
+                             reportParseError(contentHnd->errorString());
+-                            return false;
++                            return FrameParseResult::Failed;
+                         }
+                     }
+                 }
+                 next();
+                 break;
+             case STagEnd2:
+-                if (!parseContent()) {
+-                    parseFailed(&QXmlSimpleReaderPrivate::parseElement, state);
+-                    return false;
+-                }
+-                break;
++                // the content of this element follows
++                return FrameParseResult::EnterContent;
+             case ETagBegin:
+                 next();
+                 break;
+@@ -3758,16 +3975,16 @@
+                 parseName_useRef = false;
+                 if (!parseName()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseElement, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case EmptyTag:
+                 if (tags.empty()) {
+                     reportParseError(QLatin1String(XMLERR_TAGMISMATCH));
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 if (!processElementEmptyTag())
+-                    return false;
++                    return FrameParseResult::Failed;
+                 next();
+                 break;
+             case Attrib:
+@@ -3775,7 +3992,7 @@
+                 // get name and value of attribute
+                 if (!parseAttribute()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseElement, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case Done:
+@@ -3783,7 +4000,7 @@
+                 break;
+         }
+     }
+-    return false;
++    return FrameParseResult::Failed;
+ }
+ 
+ /*
+@@ -3944,6 +4161,17 @@
+ */
+ bool QXmlSimpleReaderPrivate::parseContent()
+ {
++    return parseNestedFrames(FrameType::Content);
++}
++
++/*
++    Parses the element's content, but stops at a nested element.
++    Returns FrameParseResult::EnterElement when it reaches the nested element,
++    so that parseNestedFrames() could call parseElementFrame() from the outer
++    loop. Continues parsing the content when the nested element is handled.
++*/
++QXmlSimpleReaderPrivate::FrameParseResult QXmlSimpleReaderPrivate::parseContentFrame(int &state)
++{
+     const signed char Init             =  0;
+     const signed char ChD              =  1; // CharData
+     const signed char ChD1             =  2; // CharData help state
+@@ -4010,31 +4238,8 @@
+         { CDS1,  CDS1,  CDS1,     CDS1,     CDS1,     CDS1,   CDS1,    CDS1,     CDS3,      CDS1 }, // CDS2
+         { CDS1,  Init,  CDS1,     CDS1,     CDS1,     CDS1,   CDS1,    CDS1,     CDS3,      CDS1 }  // CDS3
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+-
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        contentCharDataRead = false;
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseContent (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseContent, state);
+-                return false;
+-            }
+-        }
+-    }
+ 
+     for (;;) {
+         switch (state) {
+@@ -4046,7 +4251,7 @@
+                 if (contentHnd) {
+                     if (!contentHnd->processingInstruction(name(),string())) {
+                         reportParseError(contentHnd->errorString());
+-                        return false;
++                        return FrameParseResult::Failed;
+                     }
+                 }
+                 state = PInstrR;
+@@ -4055,7 +4260,7 @@
+                 if (lexicalHnd) {
+                     if (!lexicalHnd->comment(string())) {
+                         reportParseError(lexicalHnd->errorString());
+-                        return false;
++                        return FrameParseResult::Failed;
+                     }
+                 }
+                 state = ComR;
+@@ -4075,19 +4280,19 @@
+                         if (lexicalHnd) {
+                             if (!lexicalHnd->startCDATA()) {
+                                 reportParseError(lexicalHnd->errorString());
+-                                return false;
++                                return FrameParseResult::Failed;
+                             }
+                         }
+                         if (contentHnd) {
+                             if (!contentHnd->characters(string())) {
+                                 reportParseError(contentHnd->errorString());
+-                                return false;
++                                return FrameParseResult::Failed;
+                             }
+                         }
+                         if (lexicalHnd) {
+                             if (!lexicalHnd->endCDATA()) {
+                                 reportParseError(lexicalHnd->errorString());
+-                                return false;
++                                return FrameParseResult::Failed;
+                             }
+                         }
+                     } else if (c == QLatin1Char(']')) {
+@@ -4107,24 +4312,24 @@
+                         if (reportWhitespaceCharData || !string().simplified().isEmpty()) {
+                             if (!contentHnd->characters(string())) {
+                                 reportParseError(contentHnd->errorString());
+-                                return false;
++                                return FrameParseResult::Failed;
+                             }
+                         }
+                     }
+                 }
+                 // Done
+-                return true;
++                return FrameParseResult::Done;
+             case -1:
+                 // Error
+                 reportParseError(QLatin1String(XMLERR_ERRORPARSINGCONTENT));
+-                return false;
++                return FrameParseResult::Failed;
+         }
+ 
+         // get input (use lookup-table instead of nested ifs for performance
+         // reasons)
+         if (atEnd()) {
+             unexpectedEof(&QXmlSimpleReaderPrivate::parseContent, state);
+-            return false;
++            return FrameParseResult::Failed;
+         }
+         if (c.row()) {
+             input = InpUnknown;
+@@ -4147,7 +4352,7 @@
+                 stringAddC();
+                 if (reportEntities) {
+                     if (!reportEndEntities())
+-                        return false;
++                        return FrameParseResult::Failed;
+                 }
+                 next();
+                 break;
+@@ -4160,7 +4365,7 @@
+                 stringAddC();
+                 if (reportEntities) {
+                     if (!reportEndEntities())
+-                        return false;
++                        return FrameParseResult::Failed;
+                 }
+                 next();
+                 break;
+@@ -4168,7 +4373,7 @@
+                 stringAddC();
+                 if (reportEntities) {
+                     if (!reportEndEntities())
+-                        return false;
++                        return FrameParseResult::Failed;
+                 }
+                 next();
+                 break;
+@@ -4179,7 +4384,7 @@
+                     parseReference_context = InContent;
+                     if (!parseReference()) {
+                         parseFailed(&QXmlSimpleReaderPrivate::parseContent, state);
+-                        return false;
++                        return FrameParseResult::Failed;
+                     }
+                 } else {
+                     if (reportEntities) {
+@@ -4188,7 +4393,7 @@
+                             if (reportWhitespaceCharData || !string().simplified().isEmpty()) {
+                                 if (!contentHnd->characters(string())) {
+                                     reportParseError(contentHnd->errorString());
+-                                    return false;
++                                    return FrameParseResult::Failed;
+                                 }
+                             }
+                         }
+@@ -4197,7 +4402,7 @@
+                     parseReference_context = InContent;
+                     if (!parseReference()) {
+                         parseFailed(&QXmlSimpleReaderPrivate::parseContent, state);
+-                        return false;
++                        return FrameParseResult::Failed;
+                     }
+                 }
+                 break;
+@@ -4208,7 +4413,7 @@
+                         if (reportWhitespaceCharData || !string().simplified().isEmpty()) {
+                             if (!contentHnd->characters(string())) {
+                                 reportParseError(contentHnd->errorString());
+-                                return false;
++                                return FrameParseResult::Failed;
+                             }
+                         }
+                     }
+@@ -4221,15 +4426,12 @@
+                 parsePI_xmldecl = false;
+                 if (!parsePI()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseContent, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case Elem:
+-                if (!parseElement()) {
+-                    parseFailed(&QXmlSimpleReaderPrivate::parseContent, state);
+-                    return false;
+-                }
+-                break;
++                // a child element follows
++                return FrameParseResult::EnterElement;
+             case Em:
+                 next();
+                 break;
+@@ -4237,14 +4439,14 @@
+             case ComR:
+                 if (!parseComment()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseContent, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case CDS:
+                 parseString_s = QLatin1String("[CDATA[");
+                 if (!parseString()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseContent, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case CDS1:
+@@ -4261,7 +4463,7 @@
+                 break;
+         }
+     }
+-    return false;
++    return FrameParseResult::Failed;
+ }
+ 
+ bool QXmlSimpleReaderPrivate::reportEndEntities()
+@@ -4313,30 +4515,12 @@
+         { -1,     -1,    PInstr,Comment,  -1        }, // Lt
+         { -1,     -1,    -1,    -1,       Comment2  }  // Comment
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseMisc (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseMisc, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseMisc);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -4468,30 +4652,12 @@
+         { Char,   Char,      Char,  Qm,     Char   }, // Char
+         { Char,   Char,      Done,  Qm,     Char   }, // Qm
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parsePI (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parsePI, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parsePI);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -4695,33 +4861,18 @@
+         { -1,     -1,        -1,        -1,    MPE,   PER,   -1,    Mup       }, // Ws4
+         { -1,     -1,        -1,        -1,    -1,    -1,    Done,  -1        }  // MPE
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+     if (parseStack == nullptr || parseStack->isEmpty()) {
+         startDTDwasReported = false;
+         systemId.clear();
+         publicId.clear();
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseDoctype (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseDoctype, state);
+-                return false;
+-            }
+-        }
+-    }
++    }
++
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseDoctype);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -4906,32 +5057,17 @@
+         { PDone,   PDone,   PDone,   PDone,   PubWS2,   PDone   }, // PubE
+         { SysSQ,   SysDQ,   PDone,   PDone,   PDone,    PDone   }  // PubWS2
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+     if (parseStack == nullptr || parseStack->isEmpty()) {
+         systemId.clear();
+         publicId.clear();
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseExternalID (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseExternalID, state);
+-                return false;
+-            }
+-        }
+-    }
++    }
++
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseExternalID);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -5070,30 +5206,12 @@
+         { -1,    -1,    -1,    Dash,    CA,    CE,    -1,    CN,    -1     }, // Em
+         { -1,    -1,    -1,    -1,      -1,    -1,    CEL,   CEN,   -1     }  // CE
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseMarkupdecl (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseMarkupdecl, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseMarkupdecl);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -5228,42 +5346,26 @@
+         { Done,    -1,     -1    }, // Name
+         { Done,    -1,     -1    }  // NameR
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parsePEReference (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parsePEReference, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parsePEReference);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+             case Name:
+                 {
+                     bool skipIt = true;
++                    ExpansionCheck check = ExpansionCheck::None;
+                     QString xmlRefString;
+ 
+                     QMap<QString,QString>::Iterator it;
+                     it = parameterEntities.find(ref());
+                     if (it != parameterEntities.end()) {
+                         skipIt = false;
++                        check = ExpansionCheck::ParameterEntity;
+                         xmlRefString = *it;
+                     } else if (entityRes) {
+                         QMap<QString,QXmlSimpleReaderPrivate::ExternParameterEntity>::Iterator it2;
+@@ -5305,12 +5407,33 @@
+                     } else {
+                         if (parsePEReference_context == InEntityValue) {
+                             // Included in literal
++                            // Check that the overall size does not exceed the
++                            // expansion limit right here, instead of doing the
++                            // full expansion. Note that all the nested
++                            // parameter entities are already expanded here, so
++                            // xmlRefString contains only literals or general
++                            // entities.
++                            includedParameterEntitySize += xmlRefString.size();
++                            if (includedParameterEntitySize > entityCharacterLimit) {
++                                reportParseError(QString::fromLatin1(
++                                        "Expanding the XML entity \"%%1\" makes the enclosing "
++                                        "entity value exceed the limit of %2 characters.")
++                                        .arg(ref(), QString::number(entityCharacterLimit)));
++                                return false;
++                            }
+                             if (!insertXmlRef(xmlRefString, ref(), true))
+                                 return false;
+                         } else if (parsePEReference_context == InDTD) {
+                             // Included as PE
+-                            if (!insertXmlRef(QLatin1Char(' ') + xmlRefString + QLatin1Char(' '), ref(), false))
++                            // The replacement text is parsed again, and can
++                            // expand further parameter entities and general
++                            // entities, so count it like a general entity.
++                            // The external entities are not counted, same as
++                            // for general entities.
++                            if (!insertXmlRef(QLatin1Char(' ') + xmlRefString + QLatin1Char(' '),
++                                              ref(), false, check)) {
+                                 return false;
++                            }
+                         }
+                     }
+                 }
+@@ -5409,30 +5532,12 @@
+         { Ws4,     Ws4,     -1,      -1,       -1,      -1,      -1,      -1      }, // Attval
+         { -1,      Done,    Attdef,  Attdef,   Attdef,  Attdef,  Attdef,  Attdef  }  // Ws4
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseAttlistDecl (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseAttlistDecl, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseAttlistDecl);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -5625,30 +5730,12 @@
+         { EN2,     -1,      ADone,   EN,      -1,      -1,      -1,      -1,      -1,      -1,      -1,      -1,      -1,      -1     }, // ENNmt
+         { -1,      -1,      ADone,   EN,      -1,      -1,      -1,      -1,      -1,      -1,      -1,      -1,      -1,      -1     }  // EN2
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseAttType (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseAttType, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseAttType);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -5846,30 +5933,12 @@
+         { SqC,   Done,  SqRef,  -1,   SqC   }, // SqRef
+         { SqC,   Done,  SqRef,  -1,   SqC   }  // SqRef
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseAttValue (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseAttValue, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseAttValue);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -5988,30 +6057,12 @@
+         { WsD,    Done,  -1,      -1,    -1,     -1,      -1,    -1,     -1,      -1,     -1,     -1,     -1     }, // Cp2
+         { -1,     Done,  -1,      -1,    -1,     -1,      -1,    -1,     -1,      -1,     -1,     -1,     -1     }  // WsD
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseElementDecl (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseElementDecl, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseElementDecl);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -6197,30 +6248,12 @@
+         { Ws3,    Done,  -1,     -1     }, // ExtIDR
+         { -1,     Done,  -1,     -1     }  // Ws3
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseNotationDecl (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseNotationDecl, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseNotationDecl);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -6314,6 +6347,18 @@
+ */
+ bool QXmlSimpleReaderPrivate::parseChoiceSeq()
+ {
++    return parseNestedFrames(FrameType::ChoiceSeq);
++}
++
++/*
++    Parses one choice or seq, but stops at a nested choice or seq.
++    Returns FrameParseResult::EnterChoiceSeq when it reaches a nested group,
++    so that parseNestedFrames() could call parseChoiceSeqFrame() from the outer
++    loop to parse the next choice or seq. Continues parsing when the nested
++    item is handled.
++*/
++QXmlSimpleReaderPrivate::FrameParseResult QXmlSimpleReaderPrivate::parseChoiceSeqFrame(int &state)
++{
+     const signed char Init             = 0;
+     const signed char Ws1              = 1; // eat whitespace
+     const signed char CoS              = 2; // choice or set
+@@ -6341,44 +6386,22 @@
+         { -1,     Ws1,   -1,    -1,    -1,     -1,      -1,      -1,      Name  }, // More (same as Init)
+         { Ws2,    -1,    Done,  Ws2,   Ws2,    Ws2,     More,    More,    -1    }  // Name (same as CS)
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+-
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseChoiceSeq (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseChoiceSeq, state);
+-                return false;
+-            }
+-        }
+-    }
+ 
+     for (;;) {
+         switch (state) {
+             case Done:
+-                return true;
++                return FrameParseResult::Done;
+             case -1:
+                 // Error
+                 reportParseError(QLatin1String(XMLERR_UNEXPECTEDCHARACTER));
+-                return false;
++                return FrameParseResult::Failed;
+         }
+ 
+         if (atEnd()) {
+             unexpectedEof(&QXmlSimpleReaderPrivate::parseChoiceSeq, state);
+-            return false;
++            return FrameParseResult::Failed;
+         }
+         if (is_S(c)) {
+             input = InpWs;
+@@ -6405,32 +6428,29 @@
+             case Ws1:
+                 if (!next_eat_ws()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseChoiceSeq, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case CoS:
+-                if (!parseChoiceSeq()) {
+-                    parseFailed(&QXmlSimpleReaderPrivate::parseChoiceSeq, state);
+-                    return false;
+-                }
+-                break;
++                // a nested choice or seq follows
++                return FrameParseResult::EnterChoiceSeq;
+             case Ws2:
+                 if (!next_eat_ws()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseChoiceSeq, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case More:
+                 if (!next_eat_ws()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseChoiceSeq, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case Name:
+                 parseName_useRef = false;
+                 if (!parseName()) {
+                     parseFailed(&QXmlSimpleReaderPrivate::parseChoiceSeq, state);
+-                    return false;
++                    return FrameParseResult::Failed;
+                 }
+                 break;
+             case Done:
+@@ -6438,69 +6458,63 @@
+                 break;
+         }
+     }
+-    return false;
+-}
+-
+-bool QXmlSimpleReaderPrivate::isExpandedEntityValueTooLarge(QString *errorMessage)
+-{
+-    QString entityNameBuffer;
+-
+-    // For every entity, check how many times all entity names were referenced in its value.
+-    for (QMap<QString,QString>::const_iterator toSearchIt = entities.constBegin();
+-         toSearchIt != entities.constEnd();
+-         ++toSearchIt) {
+-        const QString &toSearch = toSearchIt.key();
+-
+-        // Don't check the same entities twice.
+-        if (!literalEntitySizes.contains(toSearch)) {
+-            // The amount of characters that weren't entity names, but literals, like 'X'.
+-            QString leftOvers = entities.value(toSearch);
+-            // How many times was entityName referenced by toSearch?
+-            for (QMap<QString,QString>::const_iterator referencedIt = entities.constBegin();
+-                 referencedIt != entities.constEnd();
+-                 ++referencedIt) {
+-                const QString &entityName = referencedIt.key();
+-
+-                for (int i = 0; i < leftOvers.size() && i != -1; ) {
+-                    entityNameBuffer = QLatin1Char('&') + entityName + QLatin1Char(';');
+-
+-                    i = leftOvers.indexOf(entityNameBuffer, i);
+-                    if (i != -1) {
+-                        leftOvers.remove(i, entityName.size() + 2);
+-                        // The entityName we're currently trying to find was matched in this string; increase our count.
+-                        ++referencesToOtherEntities[toSearch][entityName];
+-                    }
+-                }
+-            }
+-            literalEntitySizes[toSearch] = leftOvers.size();
+-        }
+-    }
+-
+-    for (QHash<QString, QHash<QString, int> >::const_iterator entityIt = referencesToOtherEntities.constBegin();
+-         entityIt != referencesToOtherEntities.constEnd();
+-         ++entityIt) {
+-        const QString &entity = entityIt.key();
+-
+-        QHash<QString, int>::iterator expandedIt = expandedSizes.find(entity);
+-        if (expandedIt == expandedSizes.end()) {
+-            expandedIt = expandedSizes.insert(entity, literalEntitySizes.value(entity));
+-            for (QHash<QString, int>::const_iterator referenceIt = entityIt->constBegin();
+-                 referenceIt != entityIt->constEnd();
+-                 ++referenceIt) {
+-                const QString &referenceTo = referenceIt.key();
+-                const int references = referencesToOtherEntities.value(entity).value(referenceTo);
+-                // The total size of an entity's value is the expanded size of all of its referenced entities, plus its literal size.
+-                *expandedIt += expandedSizes.value(referenceTo) * references + literalEntitySizes.value(referenceTo) * references;
+-            }
+-
+-            if (*expandedIt > entityCharacterLimit) {
+-                if (errorMessage) {
+-                    *errorMessage = QString::fromLatin1("The XML entity \"%1\" expands to a string that is too large to process (%2 characters > %3).")
+-                        .arg(entity, QString::number(*expandedIt), QString::number(entityCharacterLimit));
+-                }
+-                return true;
+-            }
+-        }
++    return FrameParseResult::Failed;
++}
++
++/*
++    Called before the value \a value of the entity \a name is inserted for
++    parsing. The entity is either an internal general entity, or an internal
++    parameter entity included in the DTD. Accumulates the expanded size of the
++    outermost such entity that is currently being expanded. Returns \c true and
++    sets \a errorMessage if that size exceeds entityCharacterLimit.
++
++    The size is counted like the expanded value of the outermost entity: every
++    reference to such an entity is replaced by the value of that entity. All
++    other references (unknown entities, standard entities, and character
++    references) are counted with their literal size.
++
++    Since the size is accumulated while the entities are being expanded, it
++    does not depend on the order in which the entities were declared, and it
++    covers every place where the entities are expanded (content, attribute
++    values, the DTD itself, and default attribute values in the DTD).
++*/
++bool QXmlSimpleReaderPrivate::addToExpandedEntitySize(const QString &name, const QString &value,
++                                                      ExpansionCheck entityType,
++                                                      QString *errorMessage)
++{
++    // Find the closest entity that is being expanded and counts towards the
++    // limit. The entity that contains this reference is still on the stack,
++    // even if the reference is at the very end of its value, because the stack
++    // is only popped when the next character is read.
++    qsizetype i = xmlRefStack.size() - 1;
++    while (i >= 0 && xmlRefStack.at(i).check == ExpansionCheck::None)
++        --i;
++
++    if (i < 0) {
++        // This is the outermost entity, start counting.
++        expandedEntityName =
++                entityType == ExpansionCheck::ParameterEntity ? QLatin1Char('%') + name : name;
++        expandedEntitySize = value.size();
++    } else if (i == xmlRefStack.size() - 1) {
++        // The reference ("&name;" or "%name;") is a part of the value of the
++        // enclosing entity, so it was already counted. Replace it with the
++        // value.
++        expandedEntitySize += value.size() - (name.size() + 2);
++    } else {
++        // The reference comes from an entity that does not count towards the
++        // limit (e.g. an external entity) included by the enclosing entity, so
++        // it was not counted.
++        expandedEntitySize += value.size();
++    }
++
++    if (expandedEntitySize > entityCharacterLimit) {
++        if (errorMessage) {
++            *errorMessage = QString::fromLatin1("The XML entity \"%1\" expands to a string that "
++                                                "is too large to process (%2 characters > %3).")
++                    .arg(expandedEntityName, QString::number(expandedEntitySize),
++                         QString::number(entityCharacterLimit));
++        }
++        return true;
+     }
+     return false;
+ }
+@@ -6570,41 +6584,17 @@
+         { WsE,   -1,     -1,      Done,  -1,     -1      }, // PEEIDR
+         { -1,    -1,     -1,      Done,  -1,     -1      }  // WsE
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseEntityDecl (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseEntityDecl, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseEntityDecl);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+             case EValue:
+                 if ( !entityExist(name())) {
+-                    QString errorMessage;
+-                    if (isExpandedEntityValueTooLarge(&errorMessage)) {
+-                        reportParseError(errorMessage);
+-                        return false;
+-                    }
+-
+                     entities.insert(name(), string());
+                     if (declHnd) {
+                         if (!declHnd->internalEntityDecl(name(), string())) {
+@@ -6845,30 +6835,12 @@
+         { SqC,   Done,  SqRef,  SqPER,  SqC   }, // SqPER
+         { SqC,   Done,  SqRef,  SqPER,  SqC   }  // SqRef
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseEntityValue (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseEntityValue, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseEntityValue);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -6900,6 +6872,7 @@
+         switch (state) {
+             case Dq:
+             case Sq:
++                includedParameterEntitySize = 0;
+                 stringClear();
+                 next();
+                 break;
+@@ -6964,30 +6937,12 @@
+         { ComE,    Com,   Com }, // Com2
+         { -1,      Done,  -1  }  // ComE
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseComment (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseComment, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseComment);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -7076,30 +7031,12 @@
+         { -1,        Eq,    -1,      -1,      -1    }, // Ws
+         { -1,        -1,    Quotes,  Quotes,  -1    }  // Eq
+     };
+-    int state;
++    static_assert(Init == ItemInitState, "");
+     int input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseAttribute (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseAttribute, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseAttribute);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -7176,29 +7113,11 @@
+         { Name,      Name,      Done  }, // Name1
+         { Name,      Name,      Done  }  // Name
+     };
+-    int state;
+-
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseName (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseName, state);
+-                return false;
+-            }
+-        }
+-    }
++
++    static_assert(Init == ItemInitState, "");
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseName);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -7261,30 +7180,12 @@
+         { Name,      Done  }, // NameF
+         { Name,      Done  }  // Name
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseNmtoken (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseNmtoken, state);
+-                return false;
+-            }
+-        }
+-    }
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseNmtoken);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -7369,31 +7270,15 @@
+         { -1,     DoneH,   -1,      -1,      ChHex,  ChHex,  -1    }, // ChHex
+         { -1,     DoneN,   -1,      -1,      -1,     -1,     -1    }  // Name
+     };
+-    signed char state;
++    static_assert(Init == ItemInitState, "");
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
++    if (parseStack == nullptr || parseStack->isEmpty())
+         parseReference_charDataRead = false;
+-        state = Init;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseReference (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseReference, state);
+-                return false;
+-            }
+-        }
+-    }
++
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseReference);
++    if (state < Init)
++        return false;
+ 
+     for (;;) {
+         switch (state) {
+@@ -7562,13 +7447,13 @@
+             switch (parseReference_context) {
+                 case InContent:
+                     // Included
+-                    if (!insertXmlRef(*it, reference, false))
++                    if (!insertXmlRef(*it, reference, false, ExpansionCheck::GeneralEntity))
+                         return false;
+                     parseReference_charDataRead = false;
+                     break;
+                 case InAttributeValue:
+                     // Included in literal
+-                    if (!insertXmlRef(*it, reference, true))
++                    if (!insertXmlRef(*it, reference, true, ExpansionCheck::GeneralEntity))
+                         return false;
+                     parseReference_charDataRead = false;
+                     break;
+@@ -7722,31 +7607,17 @@
+     const signed char InpCharExpected  = 0; // the character that was expected
+     const signed char InpUnknown       = 1;
+ 
+-    signed char state; // state in this function is the position in the string s
+     signed char input;
+ 
+-    if (parseStack == nullptr || parseStack->isEmpty()) {
+-        Done = parseString_s.length();
+-        state = 0;
+-    } else {
+-        state = parseStack->pop().state;
+-#if defined(QT_QXML_DEBUG)
+-        qDebug("QXmlSimpleReader: parseString (cont) in state %d", state);
+-#endif
+-        if (!parseStack->isEmpty()) {
+-            ParseFunction function = parseStack->top().function;
+-            if (function == &QXmlSimpleReaderPrivate::eat_ws) {
+-                parseStack->pop();
+-#if defined(QT_QXML_DEBUG)
+-                qDebug("QXmlSimpleReader: eat_ws (cont)");
+-#endif
+-            }
+-            if (!(this->*function)()) {
+-                parseFailed(&QXmlSimpleReaderPrivate::parseString, state);
+-                return false;
+-            }
+-        }
+-    }
++    if (parseStack == nullptr || parseStack->isEmpty())
++        Done = parseString_s.size();
++
++    // state in this function is the position in the parseString_s string.
++    // Note: it's fine to use int here, because parseString_s is only used
++    // for pre-defined constant strings, and each of them has <= 20 characters.
++    int state = tryUnwindParseStack(&QXmlSimpleReaderPrivate::parseString);
++    if (state < 0)
++        return false;
+ 
+     for (;;) {
+         if (state == Done) {
+@@ -7779,18 +7650,29 @@
+   This private function inserts and reports an entity substitution. The
+   substituted string is \a data and the name of the entity reference is \a
+   name. If \a inLiteral is true, the entity is IncludedInLiteral (i.e., " and '
+-  must be quoted. Otherwise they are not quoted.
++  must be quoted. Otherwise they are not quoted. Unless \a check is
++  ExpansionCheck::None, the size of the substitution is checked against the
++  expansion limit.
+ 
+   This function returns \c false on error.
+ */
+-bool QXmlSimpleReaderPrivate::insertXmlRef(const QString &data, const QString &name, bool inLiteral)
+-{
++bool QXmlSimpleReaderPrivate::insertXmlRef(const QString &data, const QString &name, bool inLiteral,
++                                           ExpansionCheck check)
++{
++    if (check != ExpansionCheck::None) {
++        QString errorMessage;
++        if (addToExpandedEntitySize(name, data, check, &errorMessage)) {
++            reportParseError(errorMessage);
++            return false;
++        }
++    }
+     if (inLiteral) {
+         QString tmp = data;
+-        xmlRefStack.push(XmlRef(name, tmp.replace(QLatin1Char('\"'),
+-                            QLatin1String("&quot;")).replace(QLatin1Char('\''), QLatin1String("&apos;"))));
++        xmlRefStack.push(XmlRef(name, tmp.replace(QLatin1Char('\"'), QLatin1String("&quot;"))
++                                         .replace(QLatin1Char('\''), QLatin1String("&apos;")),
++                                check));
+     } else {
+-        xmlRefStack.push(XmlRef(name, data));
++        xmlRefStack.push(XmlRef(name, data, check));
+     }
+     int n = qMax(parameterEntities.count(), entities.count());
+     if (xmlRefStack.count() > n+1) {
+--- a/src/xml/sax/qxml_p.h
++++ b/src/xml/sax/qxml_p.h
+@@ -109,17 +109,25 @@
+     QMap<QString,ExternEntity> externEntities;
+     QMap<QString,QString> entities;
+ 
++    enum class ExpansionCheck
++    {
++        None,
++        GeneralEntity,
++        ParameterEntity,
++    };
++
+     // used for parsing of entity references
+     struct XmlRef {
+         XmlRef()
+             : index(0) {}
+-        XmlRef(const QString &_name, const QString &_value)
+-            : name(_name), value(_value), index(0) {}
++        XmlRef(const QString &_name, const QString &_value, ExpansionCheck _check)
++            : name(_name), value(_value), index(0), check(_check) {}
+         bool isEmpty() const { return index == value.length(); }
+         QChar next() { return value.at(index++); }
+         QString name;
+         QString value;
+         int index;
++        ExpansionCheck check = ExpansionCheck::None;
+     };
+     friend class QTypeInfo<XmlRef>;
+     QStack<XmlRef> xmlRefStack;
+@@ -186,6 +194,9 @@
+     };
+     friend class QTypeInfo<ParseState>;
+     QStack<ParseState> *parseStack;
++    bool resumeSuspendedCall();
++    int tryUnwindParseStack(ParseState::ParseFunction func);
++
+ 
+     // used in parseProlog()
+     bool xmldecl_possible;
+@@ -226,15 +237,24 @@
+     int     stringValueLen;
+     QString emptyStr;
+ 
+-    QHash<QString, int> literalEntitySizes;
+-    // The entity at (QMap<QString,) referenced the entities at (QMap<QString,) (int>) times.
+-    QHash<QString, QHash<QString, int> > referencesToOtherEntities;
+-    QHash<QString, int> expandedSizes;
++    // The outermost entity that is currently being expanded (an internal
++    // general entity, or an internal parameter entity included in the DTD),
++    // and the amount of characters it has expanded to so far.
++    // The parameter entity names are stored with the '%' prefix.
++    QString expandedEntityName;
++    qsizetype expandedEntitySize = 0;
++    // The amount of characters that parameter entity references have contributed
++    // to the parameter entity value that is currently being parsed.
++    qsizetype includedParameterEntitySize = 0;
++
++    int entityCharacterLimit = DefaultEntityCharacterLimit;
++
+     // The limit to the amount of times the DTD parsing functions can be called
+     // for the DTD currently being parsed.
+     static const int dtdRecursionLimit = 2;
+-    // The maximum amount of characters an entity value may contain, after expansion.
+-    static const int entityCharacterLimit = 4096;
++    // The default maximum amount of characters an entity value may contain,
++    // after expansion.
++    static constexpr int DefaultEntityCharacterLimit = 4096;
+ 
+     const QString &string();
+     void stringClear();
+@@ -263,6 +283,32 @@
+ 
+     bool parseBeginOrContinue(int state, bool incremental);
+ 
++    enum class FrameType
++    {
++        Element,
++        Content,
++        ChoiceSeq,
++    };
++
++    enum class FrameParseResult
++    {
++        Done,
++        Failed,
++        EnterElement,
++        EnterContent,
++        EnterChoiceSeq,
++    };
++
++    struct FrameState
++    {
++        FrameType frame;
++        int state;
++    };
++    bool parseNestedFrames(FrameType outermost);
++    FrameParseResult parseElementFrame(int &state);
++    FrameParseResult parseContentFrame(int &state);
++    FrameParseResult parseChoiceSeqFrame(int &state);
++
+     bool parseProlog();
+     bool parseElement();
+     bool processElementEmptyTag();
+@@ -295,7 +341,8 @@
+ 
+     bool parseString();
+ 
+-    bool insertXmlRef(const QString&, const QString&, bool);
++    bool insertXmlRef(const QString&, const QString&, bool,
++                      ExpansionCheck check = ExpansionCheck::None);
+ 
+     bool reportEndEntities();
+     void reportParseError(const QString& error);
+@@ -305,7 +352,8 @@
+     void parseFailed(ParseFunction where, int state);
+     void pushParseState(ParseFunction function, int state);
+ 
+-    bool isExpandedEntityValueTooLarge(QString *errorMessage);
++    bool addToExpandedEntitySize(const QString &name, const QString &value,
++                                 ExpansionCheck entityType, QString *errorMessage);
+ 
+     Q_DECLARE_PUBLIC(QXmlSimpleReader)
+     QXmlSimpleReader *q_ptr;

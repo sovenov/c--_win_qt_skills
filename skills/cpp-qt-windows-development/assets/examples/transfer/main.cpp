@@ -1,4 +1,5 @@
 #include "kit.h"
+#include "dpi.h"
 #include <QtWidgets>
 #include <QtConcurrent/QtConcurrentRun>
 #include <atomic>
@@ -40,6 +41,7 @@ Result copyFiles(const QStringList &inputs, const QString &folder, Progress &pro
 
 int main(int argc,char **argv) {
     if (!kitMatches()) return 10;
+    configureQtDpi();
     QApplication app(argc,argv);
     QWidget w;
     w.setWindowTitle("Transfer queue");

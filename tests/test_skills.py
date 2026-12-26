@@ -147,7 +147,7 @@ class Tools(unittest.TestCase):
 
     def test_stage_checks(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp)
+            root=Path(tmp).resolve(strict=True)
             for name in ['app.exe','Qt5Core.dll','Qt5Gamepad.dll','platforms/qdirect2d.dll','QtQuick.2/qmldir','QtQuick/Controls.2/qmldir']:
                 f=root/name
                 f.parent.mkdir(exist_ok=True,parents=True)

@@ -1,0 +1,52 @@
+{
+  "advisories": "https://wiki.qt.io/List_of_known_vulnerabilities_in_Qt_products",
+  "already_in_base": [
+    "CVE-2025-5455",
+    "CVE-2025-4211",
+    "CVE-2025-30348",
+    "CVE-2024-39936",
+    "CVE-2023-51714",
+    "CVE-2023-38197",
+    "CVE-2023-43114",
+    "CVE-2023-37369",
+    "CVE-2023-34410",
+    "CVE-2023-33285",
+    "CVE-2023-32762"
+  ],
+  "applied": [
+    "CVE-2025-6338",
+    "CVE-2026-101201",
+    "CVE-2026-105924",
+    "CVE-2026-105925",
+    "CVE-2026-105943",
+    "CVE-2026-105946",
+    "CVE-2026-107157",
+    "CVE-2026-107472",
+    "CVE-2026-107479",
+    "CVE-2026-11573",
+    "CVE-2026-116337",
+    "CVE-2026-15037",
+    "CVE-2026-16762",
+    "CVE-2026-19248",
+    "CVE-2026-78253",
+    "CVE-2026-82292",
+    "CVE-2026-9499",
+    "CVE-2026-97845"
+  ],
+  "excluded": {
+    "CVE-2024-30161": "WebAssembly only",
+    "CVE-2025-14575": "Unix OpenSSL disabled",
+    "CVE-2025-5991": "Qt 6.9 only",
+    "CVE-2026-100140": "Qt 5 SAX uses int lengths, issue in later branch",
+    "CVE-2026-103645": "ICU disabled",
+    "CVE-2026-107590": "iconv not compiled for this Windows target",
+    "CVE-2026-76151": "Qt 6+ only",
+    "CVE-2026-79680": "VNC plugin absent",
+    "CVE-2026-95620": "Qt 6.9+ only",
+    "CVE-2026-96432": "Qt 6.8+ only"
+  },
+  "reviewed": "2026-12-26",
+  "scope": "Qt 5.15.19 Open Source qtbase on MSVC Windows, release 2026.12-r1. Selected advisories, not an exhaustive security guarantee.",
+  "series_sha256": "1a382f4290a1db1d08e932fd77c0309768e3b1cda0b70e5ca63b3b7e191056db",
+  "source": "https://github.com/mitya57/qt515-cve-backports/tree/f2430a88f822e3a82aadf8e0366f8b9bb3064971/patches/qtbase"
+}

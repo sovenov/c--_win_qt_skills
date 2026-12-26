@@ -4,12 +4,13 @@ param([Parameter(Mandatory)][string]$Output,[string]$Python='python',
       [ValidateSet('x64','x86')][string]$Arch='x64',
       [ValidateSet('Shared','Static')][string]$Linkage='Static',
       [ValidateSet('Desktop','Software')][string]$Graphics='Software',
-      [string]$SdkRoot)
+      [string]$SdkRoot,[string]$PackageRoot)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot/..").ProviderPath
 $shell=(Get-Process -Id $PID).Path
-if (!$SdkRoot) {$SdkRoot="$root/sdk"}
-$kit=& "$root/sdk/Setup.ps1" -Destination $SdkRoot -Arch $Arch -Graphics $Graphics -Linkage $Linkage
+if (!$PackageRoot) {$PackageRoot="$root/sdk"}
+if (!$SdkRoot) {$SdkRoot=$PackageRoot}
+$kit=& "$PackageRoot/Setup.ps1" -Destination $SdkRoot -Arch $Arch -Graphics $Graphics -Linkage $Linkage
 if ($Linkage -eq 'Shared') {
     & "$root/tools/verify-windows.ps1" -Kit $kit -Output $Output -Arch $Arch -Python $Python -Graphics $Graphics
     return

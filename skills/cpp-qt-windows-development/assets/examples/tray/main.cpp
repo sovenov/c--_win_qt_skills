@@ -1,8 +1,10 @@
 #include "kit.h"
+#include "dpi.h"
 #include <QtWidgets>
 
 int main(int argc, char **argv) {
     if (!kitMatches()) return 10;
+    configureQtDpi();
     QApplication app(argc,argv);
     QWidget window;
     window.setWindowTitle("Tray notebook");

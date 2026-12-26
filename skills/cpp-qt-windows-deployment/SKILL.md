@@ -3,17 +3,18 @@ name: cpp-qt-windows-deployment
 description: Package, diagnose loader failures, inspect PE and Qt plugins, audit redistribution and build Portable or Inno Setup releases of Windows C++ Qt applications. Сборка, поставка, зависимости, совместимость Windows 10 1607 и лицензии Qt. Skip unrelated installer formats and pure UI design.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
-# Deliver a Windows Qt build
+# Windows Qt deployment
 
-Preserve the current project's Qt, architecture, installer identity and minimum OS. New projects require **Qt 5.15.19 Open Source only**, shared by default, MSVC v143 (v142 optional), C++20, x64 by default, Windows 10 Enterprise LTSB 2016 build 14393 through Windows 11. Only the user may change Qt version. Never substitute an installed kit. A request for analysis does not authorize publication, signing, installation or changes to a machine.
+Preserve the existing project's stack, data and OS requirements. Keep reviews read-only.
+For new work use **Qt 5.15.19 Open Source only**, C++20 (17 if required), MSVC v143, x64, shared Widgets and Windows 10 LTSB 2016 build 14393 through Windows 11. Use x86 or v142 when needed. Only an explicit user request can change Qt. Never select the nearest installed kit.
 
-1. Identify the precise executable, configuration, users, OS floor, distribution channel and failure symptom. Use [toolchain and environment](references/toolchain.md) for missing kits and the standalone assets/examples desktop fixture. Do available local checks even with no VM.
-2. For Packaging or upgrade work use [release](references/release.md). Stage a fresh directory using the matching windeployqt. Keep private symbols and source archives separate. Track file hashes and test the payload with a clean PATH.
-3. For launch errors, older Windows and missing plugins follow [loader diagnosis](references/loader.md). Check every shipped binary, CRT, plugins, required and delay imports. Preserve an unknown result if the reference exports are absent. Confirm the actual OS and features exercised.
-4. For redistribution review [licences and corresponding source](references/licensing.md). Inventory direct and embedded dependencies and verify module terms against the actual source before claiming suitability. A successful audit cannot provide legal clearance.
-5. Report build, host run, PE scope, optional guest results and install/update/remove separately. Flag open risks and retain reproducible evidence.
+Prefer the [offline SDK](references/toolchain.md). Check the exact profile and security revision. Standard support ended in 2025. SDK 0.3 uses Windows Schannel for HTTPS. Earlier bundles omit TLS. ICU, SVG and QML are separate. Before a long Qt source rebuild explain the cost and confirm the user wants it unless already requested.
 
-For portable folders use app-local release CRT by default. For one self-contained EXE build and stage with -Linkage Static. For zero application GPU imports use -Graphics Software independently. Use [profile checks](references/loader.md) and the [object export procedure](references/licensing.md) for LGPL review.
+- Identify the executable, architecture, configuration, distribution channel and failure. Preserve installer identity and user data. Get authorization for installation, signing, publication or guest changes.
+- For a [release](references/release.md) stage a fresh folder with matching windeployqt and app-local release CRT. For one native EXE use `-Linkage Static`, embedded plugins and /MT. Add `-Graphics Software` independently to exclude GPU imports.
+- For [loader failures](references/loader.md) check every staged PE, required and delay imports, plugins and CRT. WINVER alone cannot prove compatibility. Keep unknown exports open. Run with a clean PATH and check optional features separately.
+- For [redistribution](references/licensing.md) inventory modules, third-party notices, corresponding sources and security patches. Static LGPL review includes materials for relinking. Verify with the actual binaries.
+- Distinguish build, host run, PE evidence, approved target runs and install/update/remove results. Do local work even when a VM is unavailable.

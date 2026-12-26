@@ -1,4 +1,5 @@
 #include "kit.h"
+#include "dpi.h"
 #include "components.h"
 #include <cmath>
 
@@ -99,8 +100,7 @@ static void apply(QWidget &window,const QJsonObject &t,const QJsonObject &profil
 
 int main(int argc,char **argv) {
     if (!kitMatches()) return 10;
-    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    configureQtDpi();
     QApplication app(argc,argv);
     app.setStyle("Fusion");
     const auto args=app.arguments();

@@ -19,7 +19,8 @@ class OfflineSDK(unittest.TestCase):
         sdk=ROOT/'sdk'
         data=json.loads((sdk/'manifest.json').read_text(encoding='utf-8'))
         self.assertEqual((data['version'],data['edition'],data['toolset']),('5.15.19','OpenSource','v143'))
-        self.assertEqual(set(data['files']),set(package_sdk.PROFILES)|{'qtbase','qttools','tools','patch','notices'})
+        self.assertEqual(data['revision'],package_sdk.REVISION)
+        self.assertEqual(set(data['files']),set(package_sdk.PROFILES)|{'qtbase','qttools','tools','patch','notices','series','security'})
         for key,info in data['files'].items():
             path=(sdk/info['path']).resolve(strict=True)
             with self.subTest(archive=key):
@@ -47,6 +48,13 @@ class OfflineSDK(unittest.TestCase):
                         continue
                     arch,graphics,linkage=key.split('-')
                     meta=json.loads(z.read('qt-build.json'))
+                    self.assertEqual(meta['security']['series'],data['files']['series']['sha256'])
+                    self.assertEqual(meta['security']['patch'],data['files']['security']['sha256'])
+                    self.assertEqual(meta['security']['revision'],data['revision'])
+                    self.assertEqual(meta['tls'],'schannel')
+                    cfg=z.read('include/QtNetwork/qtnetwork-config.h').splitlines()
+                    for feature in (b'schannel',b'ssl'):
+                        self.assertIn(b'#define QT_FEATURE_'+feature+b' 1',cfg)
                     self.assertEqual(meta['version'],'5.15.19')
                     self.assertEqual(meta['edition'],'OpenSource')
                     self.assertEqual(meta['arch'],arch)
@@ -70,7 +78,8 @@ class OfflineSDK(unittest.TestCase):
 
     def test_software_profile_detects_gpu_imports(self):
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder)
+            # Windows runners may expose TEMP as RUNNER~1. Match audit()'s canonical paths.
+            root=Path(folder).resolve(strict=True)
             exe=root/'app.exe'
             exe.touch()
             rows=[dict(module=lib,symbol='Entry',kind=kind,result='available') for lib,kind in

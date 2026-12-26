@@ -5,7 +5,7 @@ $ErrorActionPreference='Stop'
 if (Test-Path -LiteralPath $Output) {throw 'Choose a fresh output directory'}
 . "$PSScriptRoot/Toolchain.ps1"
 $spec=Get-Content -LiteralPath "$PSScriptRoot/profile.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-Set-QtToolchain $spec.arch $spec.toolset
+Set-QtToolchain $spec.arch $spec.toolset $Kit
 $env:QT51519_ROOT=(Resolve-Path -LiteralPath $Kit).ProviderPath
 Assert-QtKit $env:QT51519_ROOT $spec.arch $spec.toolset Static $spec.graphics
 Enable-QtBuildTools $env:QT51519_ROOT

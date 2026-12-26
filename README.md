@@ -1,6 +1,6 @@
 # cpp_qt_win_skills
 
-[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/sdk-verification.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
+[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/verification-0.3.0.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
 
 Three independent Agent Skills for building Windows desktop software with C++ and Qt. Each directory works by itself in Codex, Claude Code or another agent supporting SKILL.md.
 
@@ -14,15 +14,19 @@ Three independent Agent Skills for building Windows desktop software with C++ an
 
 Target Windows 10 Enterprise LTSB 2016 version 1607 build 14393 through Windows 11. The [Qt matrix](https://doc.qt.io/archives/qt-5.15/windows.html) and this project's tested configurations have different scope. See [the actual matrix](docs/verification.md). Virtualization is optional.
 
-## Build offline
+## Start with 0.3.0
 
-The complete repository includes [eight local SDK profiles](sdk/README.md) for x64 and x86. On a Windows x64 host with MSVC v143 x64/x86 tools and Windows SDK, run from the repository root using an unused output directory.
+On a Windows x64 development PC, extract the private archive containing `sdk/ms` to a short local path such as `C:\Q`. Start `sdk\QuickStart.cmd` to build, test and launch Style Lab. This needs no installation of Visual Studio, Windows SDK, Python, CMake or Qt on the target PC. The Git checkout expects your own Microsoft tools. See [preparing a portable folder](sdk/README.md).
+
+For a new window, run this command from the project root with a fresh output directory.
 
 ```powershell
-powershell -NoProfile -File sdk/Build.ps1 -Example style-lab -SingleExe -Software -Output .local/my-lab
+.\sdk\Build.cmd -Template desktop -SingleExe -Software -Output .local\my-app
 ```
 
-Run `.local/my-lab/app/style-lab.exe`. The independent -SingleExe and -Software switches select embedded Qt plugins with the static CRT and raster-only Qt without D3D, DXGI or OpenGL imports. Omit both for the default shared Desktop kit. Add -Arch x86 for 32-bit. CMake, CTest, Ninja, Qt and the matching Qt sources are bundled. Review the [test matrix](docs/sdk-verification.md), [distribution terms](sdk/NOTICE.md) and [previous tests](docs/verification.md). Provide corresponding source, notices and relinking material where required.
+Edit `.local\my-app\source`. Run the EXE in `.local\my-app\app`. Choose `-Template console` for a CLI or `-Example` for a demo. Use `-SingleExe` to embed Qt, plugins and the C++ runtime. Use `-Software` to select raster rendering without required D3D, DXGI or OpenGL imports. Omit both for shared Desktop. Add `-Arch x86` for 32-bit targets. Windows system libraries remain necessary.
+
+[Eight profiles and Windows 1607 checks](docs/verification-0.3.0.md) · [Security and Schannel](SECURITY.md) · [Model comparison](tests/evaluation/results-0.3.0.md) · [Licences and relinking](sdk/NOTICE.md).
 
 ## Start without installing anything
 
@@ -41,6 +45,8 @@ if (Test-Path -LiteralPath "$parent/$name") { throw 'Review existing copy before
 Copy-Item -LiteralPath "skills/$name" -Destination $parent -Recurse
 ```
 
+A copied skill has no SDK binaries. For a separate SDK set `$env:CPP_QT_WIN_SDK = 'C:\Q\cpp_qt_win_skills\sdk'` in the agent's session using the actual location, or supply `-SdkRoot`. Use `sdk\Doctor.cmd` for diagnostics.
+
 Restart discovery in a fresh session. Invoke `$cpp-qt-windows-development` in Codex or `/cpp-qt-windows-development` in Claude Code. Implicit routing depends on the host and available descriptions. For a combined task expose the relevant folders. Git changes do not update installed copies. Compare local modifications before replacing anything.
 
 - `$cpp-qt-windows-development Create a cancellable folder copier with no overwrite and test interruption.`
@@ -58,7 +64,7 @@ pwsh -NoProfile -File "$dev/scripts/Build-Qt.ps1" -Root .local/q -FetchOnly
 # After reviewing and accepting the applicable Qt Open Source terms
 pwsh -NoProfile -File "$dev/scripts/Build-Qt.ps1" -Root .local/q -ConfirmLicense
 $kit = (Resolve-Path .local/q/x64-v143-release/kit).Path
-pwsh -NoProfile -File "$dev/scripts/New-QtProject.ps1" -Example desktop -Destination .local/words
+pwsh -NoProfile -File "$dev/scripts/New-QtProject.ps1" -Template desktop -Destination .local/words
 pwsh -NoProfile -File "$dev/scripts/Build-Project.ps1" -Kit $kit -Source .local/words -Build .local/words-bin
 pwsh -NoProfile -File "$dev/scripts/Build-Project.ps1" -Kit $kit -Source skills/cpp-qt-windows-ui-design/assets/examples -Build .local/lab-bin
 ```

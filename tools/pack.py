@@ -7,7 +7,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 ALLOWED={'.md','.py','.ps1','.yaml','.json','.cmake','.txt','.cpp','.cs','.h','.qrc',
-         '.css','.js','.html','.png','.iss'}
+         '.css','.js','.html','.png','.iss','.patch'}
 
 
 def pack(directory):
@@ -33,7 +33,9 @@ def pack(directory):
         dest=directory/(name+'.zip')
         with zipfile.ZipFile(dest,'x',compression=zipfile.ZIP_DEFLATED) as z:
             for p in items:
-                z.write(p,p.relative_to(ROOT/'skills').as_posix())
+                # ZIP stores local time. Keep CMake inputs in the past in every zone.
+                info=zipfile.ZipInfo(p.relative_to(ROOT/'skills').as_posix(), (2026,1,1,0,0,0))
+                z.writestr(info,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
         with zipfile.ZipFile(dest) as z:
             if z.testzip() or any(z.read(p.relative_to(ROOT/'skills').as_posix())!=p.read_bytes() for p in items):
                 raise ValueError('Archive mismatch '+name)
