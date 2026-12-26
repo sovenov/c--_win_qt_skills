@@ -67,6 +67,11 @@
             "Runtime": "wrong-name Qt 5.15.19 64-bit Secure Channel, Windows 10.0.14393"
           }
         ]
+      },
+      "sqlite_x86_desktop_shared": {
+        "sha256": "b13040ee972472db161c666cc302f6777c9761bcdad4e1e56c0dafcf1a9d30e6",
+        "exit": 0,
+        "temp_clean": true
       }
     }
   },
@@ -139,9 +144,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "794d7941a1ac0ce82fc92d3523dbf6797ac3ed3353e8c9d580e8f8252ca4665b",
+          "sha256": "4a7502d2db12200fd22bd5118ecfceb4fd29cc207ba84eabfce886a9f8c7dac0",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "style-lab.exe",
@@ -232,9 +238,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "d5ce9961f758006ac23c9d292ff291cbbac81a5fbf41a168c37b3e6f82200ef6",
+          "sha256": "f6e16574840825fe1f744718f284e782495fc535d30888eeb200e30f0f9584ae",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "transfer.exe",
@@ -325,9 +332,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "db68f2f0d995a312e2a39cb87121f497896bbd8fb32d90f7078febf3db427492",
+          "sha256": "696d54e3ce41fdcd153522369f810a0d335cce9b5243613430d22b0579f5d860",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "style-lab.exe",
@@ -418,9 +426,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "039ea6d9bc995afbeb0ddf500154b6d66cc212f037ca8ebc8d189c1addbe7dd9",
+          "sha256": "1ad6b34f4024f19d22b1e7e2f7a1f69df60d8bb225e5a8c73602f99cb02f31f7",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "transfer.exe",
@@ -511,9 +520,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "d0cc7316f8c4db63184bdc56e990492253cf122d1c4f1011e7a133ecf343cd6a",
+          "sha256": "09da11eee4643dcaacaf70f4280097c297db3e80f9b5ef226baa4f4a11cc77d7",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "style-lab.exe",
@@ -604,9 +614,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "c8eed45be06c1bceae323fd8c4fdb0e0b6cab24b8e307e97e0165c66ac19f258",
+          "sha256": "32f9edd1670379392c5cdfdf88e216343fca7ea40e3ea1f37e273f8ccceaecb8",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "transfer.exe",
@@ -697,9 +708,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "5911f93c5022371e5f824e81b42ac8db7a091b973d120ee7b163c51ec36e09af",
+          "sha256": "1b9ad8a5685a46bf3c866bb6b837257a55226e9012fb9745423b249edbdd6644",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "style-lab.exe",
@@ -790,9 +802,10 @@
         },
         {
           "program": "sqlite.exe",
-          "sha256": "59bb539b85063935a88e77b034bed7b61f7ead6d07de1ad427e420cb4b504813",
+          "sha256": "df51c59493980309769ac7b7357e5a71e43c8238db29ddaa0ed73438695cc7fe",
           "host": 0,
-          "guest": 0
+          "guest": 0,
+          "temporary_directory_removed": true
         },
         {
           "program": "transfer.exe",

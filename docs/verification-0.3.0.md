@@ -24,6 +24,8 @@ Guest builds included clean desktop x64 Software Static (6 tests), Style Lab x86
 
 During the portability check on 1607, the x86 SQLite Qt Test binary crashed with the system MSVC 14.15 runtime and passed unchanged with the matching 14.44 runtime next to it. Shared Release builds now copy the runtime into the build directory before CTest. The fresh x86 SQLite build and launch passed in the VM. Mixed console input and output encodings could also break header detection. The script temporarily matches code pages and restores the previous setting. After editing window.h the incremental test verified recompilation of main.cpp and all six starter tests on both systems.
 
+The SQLite example now removes the connection after queries are destroyed and fails on temporary directory cleanup errors. All eight SQLite binaries were retested in isolated temporary directories on both systems. The report records the corrected hashes. The table counts one successful run per executable per OS.
+
 ## Additional evidence and limits
 
 - On x64 and x86 on the host, and x64 in the guest, the Widgets starter checked startup, wrapping, window and captured pixel ratios for 96, 120, 144, 168 and 192 DPI via `QT_FONT_DPI`. Moving across physical monitors was outside this check.

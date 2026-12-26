@@ -14,19 +14,9 @@ bool append(QSqlDatabase &db, const QString &title) {
     return false;
 }
 
-int main(int argc, char **argv) {
-    if (!kitMatches()) return 10;
-    QCoreApplication app(argc,argv);
-    const auto args = app.arguments();
-    const bool test=args.contains("--smoke");
-    if (!test && (args.size()<2 || args.size()>3)) {
-        QTextStream(stderr) << "Usage: sqlite DATABASE [TITLE]\n";
-        return 2;
-    }
-    QTemporaryDir temp;
-    if (test && !temp.isValid()) return 3;
-    auto db = QSqlDatabase::addDatabase("QSQLITE");
-    db.setDatabaseName(test ? temp.filePath("test.db") : args.at(1));
+static int runNotes(const QString &path, const QStringList &args, bool test) {
+    auto db = QSqlDatabase::addDatabase("QSQLITE", QStringLiteral("notes"));
+    db.setDatabaseName(path);
     if (!db.open()) { QTextStream(stderr) << db.lastError().text() << '\n'; return 4; }
     if (!db.exec("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL)").isActive()) return 5;
     const QString title = test ? QStringLiteral("О'Брайен") : args.value(2);
@@ -44,4 +34,28 @@ int main(int argc, char **argv) {
         ++rows;
     }
     return list.lastError().isValid() || (test && rows!=1) ? 1 : 0;
+}
+
+int main(int argc, char **argv) {
+    if (!kitMatches()) return 10;
+    QCoreApplication app(argc,argv);
+    const auto args = app.arguments();
+    const bool test=args.size()==2 && args.at(1)==QStringLiteral("--smoke");
+    if (args.size()<2 || args.size()>3) {
+        QTextStream(stderr) << "Usage: sqlite DATABASE [TITLE]\n";
+        return 2;
+    }
+    const auto run = [&](const QString &path) {
+        const int result=runNotes(path,args,test);
+        // Release the registered connection after all queries and handles go out of scope.
+        QSqlDatabase::removeDatabase(QStringLiteral("notes"));
+        return result;
+    };
+    if (!test) return run(args.at(1));
+    QTemporaryDir temp;
+    if (!temp.isValid()) return 3;
+    const int result=run(temp.filePath(QStringLiteral("test.db")));
+    if (!temp.remove()) return 11;
+    temp.setAutoRemove(false);
+    return result;
 }
