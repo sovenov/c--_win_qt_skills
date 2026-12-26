@@ -15,7 +15,8 @@ if (!$standalone) {
     $lock=Join-Path $PSScriptRoot '../assets/dependencies.json'
     . "$PSScriptRoot/Portable.ps1"
 }
-$lockHash='81d1217d9c66c30dc889ea5a2620fc9ab3d8051bbaed3f5785963744ed0f7315'
+$previousCatalog='81d1217d9c66c30dc889ea5a2620fc9ab3d8051bbaed3f5785963744ed0f7315'
+$lockHash='239a44db43d569c08aea02df113adc0bca0bd9a5fc2c6687ed9976a28e2df36f'
 if ((Get-FileHash -LiteralPath $lock).Hash -ne $lockHash) {throw 'Unexpected dependency lock. Restore the reviewed release.'}
 $manifest=Get-Content -LiteralPath $lock -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($manifest.version -ne '5.15.19' -or $manifest.edition -ne 'OpenSource' -or $manifest.toolset -ne 'v143' -or
@@ -31,6 +32,11 @@ if (!$Source) {
     if ($standalone) {$Source=$PSScriptRoot}
     else {$Source=Find-QtRepository}
     if (!$Source) {$Source=$env:CPP_QT_WIN_REQ_URL}
+    if (!$Source -and !$VerifyOnly -and !$standalone) {
+        $pin=Get-Content -LiteralPath "$PSScriptRoot/../assets/repository.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($pin.commit -cnotmatch '^[0-9a-f]{40}$') {throw 'Invalid dependency revision'}
+        $Source="https://raw.githubusercontent.com/sovenov/c--_win_qt_req/$($pin.commit)"
+    }
 }
 if (!$Destination) {
     $Destination=$env:CPP_QT_WIN_SDK
@@ -67,7 +73,24 @@ function Save-Artifact([string]$Url,[string]$Path,[long]$Size) {
     $client.Timeout=[TimeSpan]::FromMinutes(5)
     $client.MaxResponseContentBufferSize=$Size
     try {
-        $bytes=$client.GetByteArrayAsync($Url).GetAwaiter().GetResult()
+        for ($attempt=1;$attempt -le 3;$attempt++) {
+            $response=$null
+            try {
+                $response=$client.GetAsync($Url).GetAwaiter().GetResult()
+                $status=[int]$response.StatusCode
+                if ($status -eq 200) {
+                    $bytes=$response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
+                    break
+                }
+                if ($status -notin 408,429,500,502,503,504 -or $attempt -eq 3) {throw "Download failed (HTTP $status)"}
+            } catch {
+                $cause=$_.Exception.GetBaseException()
+                if ($attempt -eq 3 -or ($cause -isnot [Net.Http.HttpRequestException] -and
+                    $cause -isnot [OperationCanceledException] -and $cause -isnot [IO.IOException] -and
+                    $cause -isnot [Net.WebException] -and $cause -isnot [Net.Sockets.SocketException])) {throw}
+            } finally {if ($response) {$response.Dispose()}}
+            Start-Sleep -Seconds $attempt
+        }
         [IO.File]::WriteAllBytes($Path,$bytes)
     } finally {$client.Dispose()}
 }
@@ -107,7 +130,10 @@ try {
     catch [Threading.AbandonedMutexException] {$held=$true}
     if (!$held) {throw 'SDK setup is still running in another process'}
     $catalog=Join-Path $root 'manifest.json'
-    if (!$VerifyOnly -and (Test-Path -LiteralPath $catalog) -and (Get-FileHash -LiteralPath $catalog).Hash -ne $lockHash) {
+    # The previous reviewed catalog has identical Qt, CMake and Ninja bytes.
+    # Leave it intact when adding the optional translation tools to a 0.4 checkout.
+    if (!$VerifyOnly -and (Test-Path -LiteralPath $catalog) -and
+        (Get-FileHash -LiteralPath $catalog).Hash -notin $lockHash,$previousCatalog) {
         throw 'Existing SDK manifest differs. Select a fresh destination.'
     }
     $plan=@()
@@ -115,7 +141,7 @@ try {
         $info=$manifest.files.$key
         $path=Get-Artifact $info
         if ($VerifyOnly -or $key -in 'notices','patch','series','security','qtbase','qttools') {continue}
-        $folder=if ($key -in 'cmake','ninja') {Join-Path $root "tools/$key"} else {Join-Path $root "qt-5.15.19-r1/$key"}
+        $folder=if ($key -in 'cmake','ninja','linguist') {Join-Path $root "tools/$key"} else {Join-Path $root "qt-5.15.19-r1/$key"}
         $plan+=[pscustomobject]@{Key=$key;Path=$path;Target=$folder;Hash=$info.sha256}
     }
     if ($VerifyOnly) {Write-Output "SDK file hashes OK: $($keys.Count)"; return}
@@ -154,7 +180,7 @@ try {
                 } finally {$actual.Dispose()}
             }
         } finally {$hash.Dispose();$zip.Dispose()}
-        if ($unit.Key -in 'cmake','ninja') {continue}
+        if ($unit.Key -in 'cmake','ninja','linguist') {continue}
         $meta=Get-Content -LiteralPath "$($unit.Target)/qt-build.json" -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($meta.security.series -ne $manifest.files.series.sha256 -or $meta.security.patch -ne $manifest.files.security.sha256 -or
             $meta.security.revision -ne $manifest.revision -or $meta.tls -ne 'schannel') {throw 'Mismatched security or TLS profile'}

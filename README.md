@@ -1,6 +1,6 @@
 # cpp_qt_win_skills
 
-[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/verification-0.4.0.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
+[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/verification-1.0.0.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
 
 Three independent Agent Skills for building Windows desktop software with C++ and Qt. Each directory works by itself in Codex, Claude Code or another agent supporting SKILL.md.
 
@@ -14,7 +14,9 @@ Three independent Agent Skills for building Windows desktop software with C++ an
 
 Target Windows 10 Enterprise LTSB 2016 version 1607 build 14393 through Windows 11. The [Qt matrix](https://doc.qt.io/archives/qt-5.15/windows.html) and this project's tested configurations have different scope. See [the actual matrix](docs/verification.md). Virtualization is optional.
 
-## Start with 0.4.0
+## Start with 1.0.0
+
+For a code review, UI design or small edit, use the relevant skill and skip build setup. [Individual packages](https://github.com/sovenov/c--_win_qt_req/blob/v1.0.0/README.md) are available without a clone. With agent setup selected the installer uses a sibling `c--_win_qt_req` or `c++_win_qt_req` checkout, then the pinned GitHub commit if no local checkout is available. Translation tools have their own `linguist` package.
 
 This checkout contains skills, examples, scripts and tests. The separate `c++_win_qt_req` repository holds the packages. A configured PC needs only the skills.
 
@@ -24,7 +26,7 @@ Check your target first. Run `.\sdk\Doctor.cmd` for a normal build. For a single
 .\sdk\Doctor.cmd -Linkage Static -Graphics Software
 ```
 
-When `Requirements.Ready` is `true`, proceed to the build. Otherwise the agent offers standard installers, developer-managed setup, or agent-assisted setup of the missing components from `c++_win_qt_req`. For the third option with a sibling checkout run `.\sdk\Setup.cmd -InstallMissing -Linkage Static -Graphics Software`. [Individual files, HTTPS and manual setup](sdk/README.md).
+When `Requirements.Ready` is `true`, proceed to the build. Otherwise the agent offers standard installers, developer-managed setup, or agent-assisted setup of the missing components from `c++_win_qt_req`. For the third option run `.\sdk\Setup.cmd -InstallMissing -Linkage Static -Graphics Software`. [Individual files, HTTPS and manual setup](sdk/README.md).
 
 Build a window in a new output directory.
 
@@ -42,16 +44,23 @@ Open [index.html](index.html) from disk. Choose a style, layout and colors, comp
 
 ![Offline gallery](docs/gallery.png)
 
-For a repository-local skill installation copy one complete skill directory into the target project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Preserve its directory name. For another host follow its Agent Skills location. From the project root this example creates a new directory only when the skill is absent. Set the destination to the actual target repository first.
+## Install and update for an agent
+
+[Release 1.0.0](https://github.com/sovenov/c--_win_qt_skills/releases/tag/v1.0.0) provides three independent ZIPs and the full lightweight project. From a trusted checkout, use the first two lines for initial installation. The remaining commands inspect or update installed skills on request.
 
 ```powershell
-$project = Read-Host 'Target repository path'
-$name = 'cpp-qt-windows-development'
-$parent = Join-Path (Resolve-Path -LiteralPath $project).Path '.agents/skills'
-[void][IO.Directory]::CreateDirectory($parent)
-if (Test-Path -LiteralPath "$parent/$name") { throw 'Review existing copy before updating' }
-Copy-Item -LiteralPath "skills/$name" -Destination $parent -Recurse
+$manager = '.\skills\cpp-qt-windows-development\scripts\Manage-Skills.ps1'
+& $manager -Action Install -Source .
+& $manager -Action Status
+& $manager -Action Check -Latest
+& $manager -Action Update -Latest
 ```
+
+The default is the `skills` folder inside `CODEX_HOME` or `$HOME\.codex`. For project scope or another agent, pass `-Destination PATH` on each call, for example `.agents\skills` or `.claude\skills`. For one skill use `-Skill development`, `ui-design` or `deployment`. Confirm discovery in a new session.
+
+`Status` runs offline. `Check -Latest` compares versions with the latest stable GitHub release. `Update` checks SHA-256 and stops on local edits. Use `-Action Update -Source .` for a development checkout. Use `& $manager -Action Reinstall -Version 1.0.0` to restore a release. Reinstallation preserves previous copies outside the skills folder and returns each `Backup` path. By default an update covers installed skills only.
+
+Every installed folder includes [the manager](skills/cpp-qt-windows-development/scripts/Manage-Skills.ps1) and [recovery instructions](skills/cpp-qt-windows-development/references/maintenance.md). Manual extraction also works. Review changes before enrolling a manual copy through explicit reinstallation. Application tasks never trigger skill updates.
 
 A copied skill has no SDK binaries. For a separate SDK set `$env:CPP_QT_WIN_SDK = 'C:\Q\c++_win_qt_req\sdk'` in the agent's session using the actual location, or supply `-SdkRoot`. Use `sdk\Doctor.cmd` for diagnostics.
 
@@ -96,4 +105,4 @@ python tools/pack.py dist/skills
 
 Shared stages include release MSVC runtime libraries by default. Use -SystemCRT for a documented installed runtime prerequisite. For x86 use the matching prefix and -Arch x86. For the native desktop sample lifecycle use `pwsh -NoProfile -File tests/installer.ps1 -Kit $kit` after reviewing the isolated test. It builds two setup programs without registration or shortcuts, runs them in a new temporary directory and verifies removal. No VM or installer runs during ordinary unit tests. Consult [deployment guidance](skills/cpp-qt-windows-deployment/references/release.md) and [the licensing checklist](skills/cpp-qt-windows-deployment/references/licensing.md) before distributing anything.
 
-For authors use [AGENTS.md](AGENTS.md) and [the checklist](DEVELOPMENT_PLAN.md). Prepare an offline [evaluation](tests/evaluation/README.md) without calling a model. Each skill includes a copy of the MIT notice. Project content is [MIT](LICENSE) except identified third-party material. Qt, runtimes and other dependencies retain their own terms. Individual skill archives stay small. The complete repository carries the ready-to-extract SDK and original source archives.
+For authors use [AGENTS.md](AGENTS.md) and [the checklist](DEVELOPMENT_PLAN.md). Prepare an offline [evaluation](tests/evaluation/README.md) without calling a model. Each skill includes a copy of the MIT notice. Project content is [MIT](LICENSE) except identified third-party material. Qt, runtimes and other dependencies retain their own terms. Individual skill archives stay small. Kits and original sources live in the [companion repository](https://github.com/sovenov/c--_win_qt_req/blob/v1.0.0/README.md).

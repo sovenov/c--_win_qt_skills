@@ -19,8 +19,10 @@ class OfflineSDK(unittest.TestCase):
         self.assertEqual((data['version'],data['edition'],data['toolset']),('5.15.19','OpenSource','v143'))
         self.assertEqual(data['revision'],'2026.12-r1')
         kits={f'{a}-{g}-{l}' for a in ['x64','x86'] for g in ['desktop','software'] for l in ['shared','static']}
-        self.assertEqual(set(data['files']),kits|{'qtbase','qttools','cmake','ninja','patch','notices','series','security'})
+        self.assertEqual(set(data['files']),kits|{'qtbase','qttools','cmake','ninja','linguist','patch','notices','series','security'})
         self.assertIn(hashlib.sha256(lock).hexdigest(),(dev/'scripts/Install-Dependencies.ps1').read_text(encoding='utf8'))
+        for key,version in {'cmake':'3.31.10','ninja':'1.13.2','linguist':'5.15.19'}.items():
+            self.assertEqual(data['files'][key]['version'],version)
         for key,info in data['files'].items():
             self.assertRegex(info['sha256'],r'^[0-9a-f]{64}$')
             self.assertGreater(info['bytes'],0)

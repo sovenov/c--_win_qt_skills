@@ -36,6 +36,8 @@ jobs:
       - run: python -B -m unittest discover -s tests -v
       - run: python -B -m unittest discover -s tests/evaluation -v
       - run: python -B tools/sync.py
+      - if: runner.os == 'Linux'
+        run: python -B tools/sync.py --remote
       - run: python -B tools/gallery_data.py
       - run: python -B tools/pack.py .local/skills
       - if: runner.os == 'Linux'
@@ -49,6 +51,8 @@ jobs:
           ./tests/guest-runner.ps1
           ./tests/dependencies.ps1
           ./tests/discovery.ps1
+          ./tests/maintenance.ps1
+          ./tests/release-zip.ps1 -Archives .local/skills
   profiles:
     if: github.event_name == 'workflow_dispatch' && inputs.all_profiles
     runs-on: windows-2022
@@ -71,7 +75,7 @@ jobs:
         env:
           CPP_QT_WIN_REQ_URL: ${{ inputs.packages_url }}
         run: |
-          if ($env:CPP_QT_WIN_REQ_URL -notmatch '^https://') {throw 'Specify packages_url for the selected profiles'}
+          if ($env:CPP_QT_WIN_REQ_URL -and $env:CPP_QT_WIN_REQ_URL -notmatch '^https://') {throw 'Use an HTTPS packages_url'}
           $env:CPP_QT_WIN_SDK=Join-Path $env:RUNNER_TEMP qt-sdk
           $profile=@{Arch='${{ matrix.arch }}';Graphics='${{ matrix.graphics }}';Linkage='${{ matrix.linkage }}'}
           $key=($profile.Arch+'-'+$profile.Graphics+'-'+$profile.Linkage).ToLowerInvariant()
@@ -80,6 +84,8 @@ jobs:
           if ($key -eq 'x64-software-static') {
             ./sdk/Build.ps1 -Example desktop -SingleExe -Software -Output .local/desktop
             ./tests/incremental.ps1 -Output .local/template
+            ./sdk/Setup.ps1 -Component linguist
+            ./tests/translation.ps1 -Template .local/template -Tools "$env:CPP_QT_WIN_SDK/tools/linguist"
           }
           ./tests/tls/Test-Tls.ps1 @profile -Kit $kit -Output .local/https
   native:

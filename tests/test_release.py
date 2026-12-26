@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEV = ROOT/'skills/cpp-qt-windows-development'
 UI = ROOT/'skills/cpp-qt-windows-ui-design'
 LOCK = DEV/'assets/dependencies.json'
-REPO = Path(os.environ.get('CPP_QT_WIN_REQ',ROOT.parent/'c++_win_qt_req'))
+SIBLINGS = [ROOT.parent/name for name in ('c--_win_qt_req','c++_win_qt_req')]
+REPO = Path(os.environ.get('CPP_QT_WIN_REQ',next((p for p in SIBLINGS if (p/'sdk/Setup.ps1').is_file()),SIBLINGS[0])))
 SDK = REPO if REPO.name.lower()=='sdk' else REPO/'sdk'
 SOURCE = SDK/json.loads(LOCK.read_bytes())['files']['qtbase']['path']
 
@@ -84,6 +85,19 @@ class Release(unittest.TestCase):
             self.assertEqual(apply(True).returncode,0)
             path.write_bytes(original)
             self.assertIn(b'Changed security source',apply(True).stdout)
+
+    def test_skill_release(self):
+        pin=json.loads((DEV/'assets/repository.json').read_bytes())['commit']
+        self.assertRegex(pin,r'^[a-f0-9]{40}$')
+        for skill in (ROOT/'skills').iterdir():
+            if not skill.is_dir():
+                continue
+            body=(skill/'SKILL.md').read_text(encoding='utf8')
+            self.assertIn('version: "1.0.0"',body)
+            self.assertIn('https://github.com/sovenov/c--_win_qt_req',body)
+            self.assertTrue((skill/'scripts/Manage-Skills.ps1').is_file())
+        self.assertIn('Q_OBJECT',(DEV/'assets/templates/desktop/src/window.h').read_text(encoding='utf8'))
+        self.assertIn(hashlib.sha256(LOCK.read_bytes()).hexdigest(),(DEV/'scripts/Portable.ps1').read_text(encoding='utf8'))
 
     def test_starter_boundaries(self):
         for folder in ('desktop','console'):

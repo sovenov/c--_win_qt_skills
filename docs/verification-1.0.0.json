@@ -1,0 +1,267 @@
+{
+  "version": "1.0.0",
+  "qt": "5.15.19 Open Source",
+  "revision": "2026.12-r1",
+  "dependency_commit": "e5a62b21b0d8bd9b43fe8ea059d1d18a7cc47560",
+  "host": "Windows 11 IoT Enterprise LTSC 24H2 x64 26100.9168",
+  "toolchain": "MSVC v143 14.44.35207 / Windows SDK 10.0.26100.0 / CMake 3.31.10 / Ninja 1.13.2 / Release",
+  "guest": "not run for this release",
+  "profiles": {
+    "x64-desktop-shared": {
+      "ctest_passed": 16,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "a4bb556a4a689acc4f5cb7e0cc963cca785f7f11d8a98f4c3195c53648ac1094",
+        "catalog.exe": "b324c35b9a95b61a705cdfd62ec5522aaa72d460102ad8a5bf491a31c3b3d839",
+        "console.exe": "2cbde273348485c1224e1fc1ec8ab8d50864e43331a69cee7e117a6c826bc352",
+        "cpu.exe": "77ce2e75d0275d91ffa958f66b69ba74cd538c707f7ede2c2250e633232a50b2",
+        "desktop.exe": "4bbcd39995ebdc99f8a3af8f83dfb38afd9053dee46300e2756e1858284885bd",
+        "monitor.exe": "cca4d0893f0c07289308dec1108831e8b15b394705d65fda53be9b4e2d4e7750",
+        "sqlite.exe": "f8e1114b42e3a1e98f4cf558aaf63f3c933d479b7be6b8af4f4a24626a8149a2",
+        "style-lab.exe": "91a49da38a1c929f35a9db8075cab54793e2e79fc0cfa2dbcb5bf4d8f1a480e9",
+        "transfer.exe": "a9f3d47574809d22f468be2ecdcbf21fd3dc04affe6ce0f6e70a7f691af1973c",
+        "tray.exe": "cbafed7c8b5ed73aeb383a7df6d725b573d63281b3b3ea8904568f0f2d7767cc"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "c1c877c546ec6df6ea62b8a221795241d85d59ac4b64b9000d33dc079b430ac9"
+      },
+      "pe": {
+        "audits": 1,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    },
+    "x64-desktop-static": {
+      "ctest_passed": 16,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "a7c5a619246860d194dbd5c6b2915a4c172949fe817cd17f51256a9b49900999",
+        "catalog.exe": "97f7efb37285d181d6ef4537224fcab4b593501577c3a2e7319290140ec91850",
+        "console.exe": "84d5997ec6b0d2feb2820ed92972eebfcaab96b0513ced953c3781b8ea6ad3b2",
+        "cpu.exe": "67a574d4e5238fc785a947d0596d8fcfeaa45253a8acc30987a727074a51ce8f",
+        "desktop.exe": "49ad86ce452600e6a71518ea1eb8788713fa4ba63902f1973fb2a19dce20b676",
+        "monitor.exe": "8cffd3ea6c556a3045b8bb5a6ba86c1fff622cabfee895c06b9ce8632f68939f",
+        "sqlite.exe": "8ce1ab7d0e58fb9293f7614435368097983b9feda5b87eed983c952c23c4a25c",
+        "transfer.exe": "a27474eb39b8758d74a10baa08ba31fb9a34106a5969dceafb99fece0491b051",
+        "tray.exe": "619893596ee9c129d68d9a3dc655a38f5525634c094e637fc94861618c158fbc",
+        "style-lab.exe": "fd8e627d73801084baa3cf209e9807c4cbc3044f77deb0c29032b83a48b447a4"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "444548e0867f9b68231ab9056b0e55bec2217c04e482d0bbef49050d7249c14a"
+      },
+      "pe": {
+        "audits": 10,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    },
+    "x64-software-shared": {
+      "ctest_passed": 15,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "a7bd6083461cebc25da188f6f32138203cce7125f545327a6302756ebd53f910",
+        "catalog.exe": "2084f2a7e0a3d5bc84b42ed860889902d9737cd0953aaba3dd6066080c4c9967",
+        "console.exe": "8631de58645c2e312138d6f4333e42d63c6f32172466b8bb8135e0c506f0c1f7",
+        "cpu.exe": "4828df9d969d8f34bc96c2269d48c7e92b2d36403939e6a7ac75ccad026024cb",
+        "desktop.exe": "057b950c75c32242f87c2867e5839d37606a06d1de4b689820e2dd55fca70df0",
+        "monitor.exe": "7ec3a20403ad21707c2127e565ec4922af99c9b5ad9e4b3aae6868598b2d07cb",
+        "sqlite.exe": "1c69dfffd9ef17f176c7d3baebec5933baf576377e37963a97b0b1020f29164f",
+        "style-lab.exe": "ebdf6d25a484ebde66a4f30781f924ce446c7e2040debc0efbec113165b1d164",
+        "transfer.exe": "1161195ed0db30087b5ce2c8147c548b545497dd1c134be6fd70bba04cd3729c",
+        "tray.exe": "70ea86c9dbc100dfd78bca6200c5d3758bd9b688920030174daa7ef6c12ab3bb"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "d0ed11005aeae1a0a3a91d543855c99a6679cb80b146ce3b4d7d1eb88b845421"
+      },
+      "pe": {
+        "audits": 1,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    },
+    "x64-software-static": {
+      "ctest_passed": 15,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "20dff09583548be0bfb92e87967ce9811e4869a23c5f2b3a3b6198865f09c1fc",
+        "catalog.exe": "284fd869375bcdd005b8339cbfaadfcf4950ccc550d17f989f86fc546c6bb13f",
+        "console.exe": "93a044254201bb6c9e1d1bec80782c839c91208588cd01a66c7d0ee18c622376",
+        "cpu.exe": "5cdf50ab9faefb06d9df8ed9322feef5ce517a63efdd29b3cd794522000180ea",
+        "desktop.exe": "fa1e8aaaa14097508bb25acd06dd536b62db3a7a231e633b52a7c007490ec635",
+        "monitor.exe": "33b8c9dc8257bfd487ef542bb5d85ea3c9e79dbacf9f19424942d7ffcff8c096",
+        "sqlite.exe": "0b6d1fc45c16c3583b6001d678821b80f023dce7a723b2a2f19dbd3eb73dbe16",
+        "transfer.exe": "991b1b3c11ddfb181a842f5bca8b0b180ede7cf6b97966e0a55dc3f3d4f1a45f",
+        "tray.exe": "173bcafb6b8eeaa28a65227ca171245a894cf440028809dd97af96dfbaec91fc",
+        "style-lab.exe": "d748f7aa6f665a2460980a38d52c5f675463838614a6cd04880ee8be25cc6b3e"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "58d739352c44a6853c32376d5d4bf224112a788da07a0f8deac0510df8862fba"
+      },
+      "pe": {
+        "audits": 10,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    },
+    "x86-desktop-shared": {
+      "ctest_passed": 16,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "7977972e53617641ffbfe1c3a3db867426d90aaebce3011ac569b0ac63140c55",
+        "catalog.exe": "4141977c2906cd61ac39580434b9288770672b3602a03f0122c4dc415b87a9ce",
+        "console.exe": "0002502f05174a2d730b25089330b5ef19b6d86026e7b697e868a14eb7942847",
+        "cpu.exe": "2888befad53b1725d273634e584eda2b44d2765375814dbb0a5a9d531370e438",
+        "desktop.exe": "7b9b0ebf25aabf290f1b17331d416e85c679703aa927d4404deb2952f4bae2ff",
+        "monitor.exe": "0c3cede150a8190c80d62262bbd4511f65422592992080d83484597611d162a7",
+        "sqlite.exe": "727332ec8cdecfa92652ee760c38a06d625d1de1b6f32c3928251b6cb1459c6b",
+        "style-lab.exe": "bacda1f9f7f4380ac1cb34cee3c88fd257e28bda213f754d13a10a37b6f4efd0",
+        "transfer.exe": "f459970622983d0f46c83acd443a403a6d49ed34a971c32f2c126f2fb76eb03e",
+        "tray.exe": "f92a9bb4591023a646a57289ef449f1da4ebd4d6f8f8ba0a1c43b865b9feae1b"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "1c853312eafed9929a4c8ee97b8349a9a42b0e632ff5f68deff26d1edfe7b0fc"
+      },
+      "pe": {
+        "audits": 1,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    },
+    "x86-desktop-static": {
+      "ctest_passed": 16,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "46112fa6f4ad4e1464c9aef141bd3a989895ca919e6271a233a4e1ad326fc643",
+        "catalog.exe": "312a926c26941436d00284b4e137f7362e47d48b3f7d317be8940f2adc22c474",
+        "console.exe": "6cfef372281b8668d1c43350f928ba1d785af3b2f186f81b04ee88188f8e8d3b",
+        "cpu.exe": "454471639ad5b74780528030009f072306cf39765548f69ce90591ac480977b3",
+        "desktop.exe": "b65c227716976a47a8a121cd4c7abc96936a646e4c6c526a354277e13ecb8f05",
+        "monitor.exe": "b9b0c42c2b642c08d673909e6bc60ffed6fc320180c3244e83e8ddd05ac73460",
+        "sqlite.exe": "2bde6eeb259f1b02c33b2667f1635398b55871ed11f181e670874c1dbdc53532",
+        "transfer.exe": "38a4f44dc21337d01c437cf12f991bfa47d7eb7bb4675f41e5ba150132c2a492",
+        "tray.exe": "45bbf4e4596a247ccbcfd759f9360d19d4375012d4a0b458ff915223fb0ae3fb",
+        "style-lab.exe": "20e9437e051791e29d800da24a2bd76e0216ccc31c02150a90fdf33ba99437c5"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "eb918d3f3ae83aa3819fb82d2a5e157f66cf2d623129d75f1abc6a46e86fa978"
+      },
+      "pe": {
+        "audits": 10,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    },
+    "x86-software-shared": {
+      "ctest_passed": 15,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "d9960ccfa051ce403690a817b2cd04f13569d2d2f519f12cf23290ca6716612f",
+        "catalog.exe": "137970bbf701a940210e2a17bba2a2772009d8aa79d9fcdc6061bca62512aff1",
+        "console.exe": "d2e19c4ce09ca002029b58ebbe936b2d922d091cef0fc9fad9790349a2396473",
+        "cpu.exe": "cb0236e48d0d64ae83e7890cabd976680e866bcd67d206e1dcb72d2b58d463d8",
+        "desktop.exe": "b47eb33e0b0e88f3413caf225c32e7443206c932aa0da322d1938d644df2ad64",
+        "monitor.exe": "5cc8639bfcdb854c35aa148b623c78e87d348858fa3a344a49745901674cee2d",
+        "sqlite.exe": "d7d628ef7c6bea9e668a0ca03ed9b224dba8b6fc1117a971d5c786625c100e98",
+        "style-lab.exe": "9d15468b0b36e8d7b02d98a5a935a714d1ec4889b9049ffcb31a62a37a41a81d",
+        "transfer.exe": "e544efcdd68aa0653160af664f4eada27d86c9161d7546c65f1410d8dda7ce2f",
+        "tray.exe": "14482063b63f27ba0ccb0e7d6505a18df07d01c5185c161d8019e1a3b7fca45f"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "35ce3f27b0666f46a926a761c9b6ee1c63b862974760f7a3eceef613eb82c3c3"
+      },
+      "pe": {
+        "audits": 1,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    },
+    "x86-software-static": {
+      "ctest_passed": 15,
+      "staged_exit_0_sha256": {
+        "acceleration.exe": "4cb970f122c0197e80113480e15ac95c75828df10721d1e130a027fef291efde",
+        "catalog.exe": "d4cdf591b89b514048524df2361b85e2c43b68662f28e2e9ed346b9957d7eb93",
+        "console.exe": "cf56d4411bad06924135a94e7f6bac0568eaa1146685be0a898253ba447603b7",
+        "cpu.exe": "5c42702633e2fbb032876dec06bf57d870dbea88638100a622927dacd35ccd7f",
+        "desktop.exe": "9668fb686598d7c6e770cb3e209811f64fab6e42aa8739f50b3e23732ebf957f",
+        "monitor.exe": "bc31ebc34c5342f2126c1af6bedda3182334a98cce3f2ab83ec00bbc00161579",
+        "sqlite.exe": "9ad0d31f149acb942dbf31b2379e7d1369cb62a7611674315abe4b0cf78fea63",
+        "transfer.exe": "245671bbb9934f3a8e7acc8d9b9c3f9672a78b6ce8a612e8e07614e280af8fac",
+        "tray.exe": "11de06388be8f6a1adc071331edc7f6c380cf8d8e5d57eb54716cfb76a0f2219",
+        "style-lab.exe": "7e608a96f1aa65583c204af79a9efc81f304833b87495a92878a1da2b5d083ac"
+      },
+      "tls": {
+        "backend": "Schannel",
+        "protocol": "TLS 1.2",
+        "checks_passed": [
+          "tls",
+          "https",
+          "untrusted",
+          "wrong-name"
+        ],
+        "exe_sha256": "64ff9b04797fd953e9de60430a9e96721e318e3d0eb4e7ab4a0defea43f57636"
+      },
+      "pe": {
+        "audits": 10,
+        "errors": 0,
+        "status": "review",
+        "reference_14393": "unavailable"
+      }
+    }
+  }
+}

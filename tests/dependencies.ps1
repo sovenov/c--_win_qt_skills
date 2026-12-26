@@ -71,6 +71,43 @@ try {
         if ($plan.Components -contains 'x64-desktop-shared') {throw 'Missed installed Qt'}
         $wrong=(& "$dev/scripts/Check-Environment.ps1" -Arch x86 -Linkage Static -Graphics Software | ConvertFrom-Json).Requirements
         if ($wrong.Components -notcontains 'x86-software-static') {throw 'Accepted a nonmatching kit'}
+        # Only edit the disposable extracted copy. A valid marker cannot excuse a stale recipe.
+        $recipe="$kit/qt-build.json"
+        $saved=[IO.File]::ReadAllBytes($recipe)
+        $config="$kit/include/QtNetwork/qtnetwork-config.h"
+        $net=[IO.File]::ReadAllBytes($config)
+        . "$dev/scripts/Toolchain.ps1"
+        foreach ($case in 'revision','series','tls','marker','network') {
+            $meta=Get-Content -Raw -LiteralPath $recipe | ConvertFrom-Json
+            $marker="$kit/.package-sha256"
+            $original=[IO.File]::ReadAllBytes($marker)
+            switch ($case) {
+                revision {$meta.security.revision='obsolete'}
+                series {$meta.security.series='unknown'}
+                tls {$meta.tls='disabled'}
+                marker {[IO.File]::WriteAllText($marker,'bad')}
+                network {[IO.File]::WriteAllText($config,'#define QT_FEATURE_schannel -1')}
+            }
+            $meta | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -LiteralPath $recipe
+            if ((Get-QtRequirements -Kit $kit).KitReview -ne 'Rejected') {throw "Accepted $case"}
+            Assert-Refused {Assert-QtKit $kit x64 v143} 'stale security/TLS'
+            [IO.File]::WriteAllBytes($recipe,$saved)
+            [IO.File]::WriteAllBytes($marker,$original)
+            [IO.File]::WriteAllBytes($config,$net)
+        }
+        $ext="$work/external"
+        [void][IO.Directory]::CreateDirectory($ext)
+        foreach ($file in 'mkspecs/qconfig.pri','bin/Qt5Core.dll','bin/Qt5Widgets.dll','bin/windeployqt.exe',
+                  'bin/qmake.exe','bin/moc.exe','bin/rcc.exe','bin/uic.exe','plugins/platforms/qwindows.dll',
+                  'lib/Qt5Core.lib','lib/Qt5Widgets.lib','lib/cmake/Qt5/Qt5Config.cmake',
+                  'lib/cmake/Qt5Widgets/Qt5WidgetsConfig.cmake','lib/cmake/Qt5Test/Qt5TestConfig.cmake') {
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName("$ext/$file"))
+            if ($file -like '*.pri') {Copy-Item -LiteralPath "$kit/$file" -Destination "$ext/$file"}
+            else {[IO.File]::WriteAllText("$ext/$file",'fixture')}
+        }
+        $outside=Get-QtRequirements -Kit $ext
+        if ($outside.KitReview -ne 'External' -or !($outside.Warnings -match 'unverified')) {throw 'No external warning'}
+        'Stale metadata, TLS, package marker and external prefix handled'
         'Ninja only, post-extraction tamper detection, Qt only and architecture isolation OK'
     }
 } finally {Pop-Location}

@@ -93,6 +93,9 @@ function Assert-QtKit([string]$Kit,[string]$Arch,[string]$Toolset,[string]$Linka
         !($pri -match '^QT_VERSION\s*=\s*5\.15\.19\s*$')) {
         throw "Require Qt 5.15.19 Open Source for $Arch"
     }
+    $review=Get-QtKitReview $Kit $Arch $Graphics $Linkage
+    if ($review -eq 'Rejected') {throw 'Qt kit recipe mismatch or stale security/TLS profile. Require 2026.12-r1 with Schannel.'}
+    if ($review -eq 'External') {Write-Warning (Get-ExternalKitWarning)}
     $dll=Test-Path -LiteralPath "$Kit/bin/Qt5Core.dll" -PathType Leaf
     if ($Linkage -eq 'Static') {
         if ($dll -or !(Test-Path -LiteralPath "$Kit/lib/Qt5Core.lib") -or !($pri -match '^QT_CONFIG\s*\+?=.*\bstatic_runtime\b')) {

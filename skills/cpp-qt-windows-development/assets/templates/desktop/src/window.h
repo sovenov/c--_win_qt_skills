@@ -6,6 +6,7 @@
 // Add application controls to the central layout.
 class Window final : public QMainWindow
 {
+    Q_OBJECT
 public:
     Window()
     {

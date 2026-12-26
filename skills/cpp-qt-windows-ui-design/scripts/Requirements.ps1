@@ -30,13 +30,7 @@ function Test-QtProfile([string]$Prefix,[string]$Arch,[string]$Graphics,[string]
         if (!($priv -match 'disabled_features\s*=.*\bdirect3d11\b') -or !($priv -match 'disabled_features\s*=.*\bdxgi\b') -or
             !($gui -match 'disabled_features\s*=.*\bopengl\b')) {return $false}
     }
-    if (Test-Path -LiteralPath "$Prefix/qt-build.json") {
-        try {$info=Get-Content -LiteralPath "$Prefix/qt-build.json" -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop}
-        catch {return $false}
-        if ($info.version -ne '5.15.19' -or $info.edition -ne 'OpenSource' -or $info.arch -ne $Arch -or
-            ($info.linkage -and $info.linkage -ne $Linkage) -or ($info.graphics -and $info.graphics -ne $Graphics)) {return $false}
-    }
-    return $true
+    return (Get-QtKitReview $Prefix $Arch $Graphics $Linkage) -ne 'Rejected'
 }
 
 function Find-QtPrefixCandidate($Kit,$SdkRoot,$Arch,$Graphics,$Linkage,$Toolset,[string[]]$QtRoots,[switch]$Pinned) {
@@ -131,6 +125,15 @@ function Get-QtRequirements {
     else {$SdkRoot=Find-QtSdk $SdkRoot $Project -Optional}
     $profile=("$Arch-$Graphics-$Linkage").ToLowerInvariant()
     $prefix=Find-QtPrefixCandidate $Kit $SdkRoot $Arch $Graphics $Linkage $Toolset $QtRoots -Pinned:$pinned
+    $warnings=@()
+    $review='Missing'
+    if ($prefix) {
+        $review=Get-QtKitReview $prefix $Arch $Graphics $Linkage
+        if ($review -eq 'External') {$warnings+=Get-ExternalKitWarning}
+    } elseif ($Kit -or $env:QT51519_ROOT -or ($SdkRoot -and (Test-Path -LiteralPath "$SdkRoot/qt-5.15.19-r1/$profile"))) {
+        $review='Rejected'
+        $warnings+='Check architecture, linkage, graphics, security revision 2026.12-r1 and TLS. Use a fresh destination for a damaged kit.'
+    }
     $vs=@(Get-VisualToolsets)
     $programs=Get-BuildPrograms $SdkRoot $vs
     $parts=@()
@@ -158,13 +161,18 @@ function Get-QtRequirements {
     if ($manual.Count -or $parts.Count) {
         $choices+=@('Standard installers: Visual Studio Community or Build Tools, Desktop development with C++, matching MSVC and Windows SDK. Use the official Qt 5.15.19 Open Source recipe if needed.',
             'Developer supplies the missing components and paths, then repeat the check.',
-            'With permission the agent prepares only Components from c++_win_qt_req. If unavailable, show c++_win_qt_req/README.md and missing items for manual setup.')
+            'With permission the agent prepares only Components from c++_win_qt_req. If unavailable, show https://github.com/sovenov/c--_win_qt_req/tree/v1.0.0 and missing items for manual setup.')
     }
     $result=[ordered]@{Ready=($choices.Count -eq 0); Profile=$profile; Toolset=$Toolset; HostTools=$hostMode
-        Missing=@($manual+$parts); Components=$parts; Manual=$manual; Choices=$choices}
+        KitReview=$review; Warnings=$warnings; Missing=@($manual+$parts); Components=$parts; Manual=$manual; Choices=$choices}
     if ($Details) {
+        $repository=Find-QtRepository $Project
+        # Windows PowerShell 5.1 serializes an empty pipeline as {} rather than JSON null.
+        if (!$repository) {$repository=$null}
+        if (!$prefix) {$prefix=$null}
+        if (!$SdkRoot) {$SdkRoot=$null}
         $result.Paths=[ordered]@{Kit=$prefix; SdkRoot=$SdkRoot; CMake=$programs.cmake; Ninja=$programs.ninja
-            Repository=(Find-QtRepository $Project); PrivateMsvc=$private}
+            Repository=$repository; PrivateMsvc=$private}
     }
     [pscustomobject]$result
 }

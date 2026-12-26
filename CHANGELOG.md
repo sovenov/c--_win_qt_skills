@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 · 26 December 2026
+
+- Install, inspect, update and reinstall one skill or the suite from GitHub releases or trusted local sources. Preserve edits, back up replaced folders and roll back failed replacements.
+- Check Qt 5.15.19 Open Source revision, patch metadata and Schannel before building. Warn on external kits without provenance. Emit a single JSON diagnostic, skip foreign catalogs and support both sibling folder names.
+- Pin the package commit, fetch only missing components after selection and retry transient failures. Compare both repositories in CI.
+- Fix desktop translation context and add separate lupdate and lrelease 5.15.19 tools. Host tools have independent versions. Design and review tasks can skip build setup.
+- [Evidence and boundaries](docs/verification-1.0.0.md) · [Packages](https://github.com/sovenov/c--_win_qt_req/releases/tag/v1.0.0).
+
 ## 0.4.0 · 26 December 2026 · local
 
 - Moved package archives and preparation tools to `c++_win_qt_req`. Split CMake with CTest and Ninja. Kept Qt pinned to 5.15.19 Open Source.

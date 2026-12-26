@@ -16,7 +16,7 @@ If ready, go straight to the build. Otherwise show `Missing` and let the develop
 
 ## Select files
 
-Sibling folders are detected automatically. For a different root set `$env:CPP_QT_WIN_REQ = 'D:\src\c++_win_qt_req'`. To use a remote source supply `-Source` with a trusted HTTPS raw file base at a reviewed commit or set `CPP_QT_WIN_REQ_URL`. Use direct file URLs without redirects. A GitHub pattern after publication is `https://raw.githubusercontent.com/OWNER/REPO/COMMIT` with real values.
+Set `CPP_QT_WIN_REQ` or use a sibling `c--_win_qt_req` or `c++_win_qt_req`. When the developer chooses repository setup without a local checkout, the skill uses the [reviewed commit](https://github.com/sovenov/c--_win_qt_req/tree/e5a62b21b0d8bd9b43fe8ea059d1d18a7cc47560). For an approved mirror specify `-Source` or `CPP_QT_WIN_REQ_URL` with an HTTPS raw URL without redirects. Transient failures allow three attempts. Automatic detection skips obsolete revisions and foreign catalogs. Check `Requirements.Warnings` for an external `-Kit`. The separate `linguist` component includes x64 `lupdate` and `lrelease` for C++ and .ui files.
 
 ```powershell
 .\sdk\Doctor.cmd -Arch x86 -Graphics Software -Linkage Static
@@ -25,6 +25,7 @@ Sibling folders are detected automatically. For a different root set `$env:CPP_Q
 # Independent examples for individual packages
 .\sdk\Setup.cmd -Component ninja
 .\sdk\Setup.cmd -Component cmake
+.\sdk\Setup.cmd -Component linguist
 .\sdk\Setup.cmd -Component x64-software-static
 .\sdk\Setup.cmd -Component qtbase,qttools
 ```
@@ -33,7 +34,7 @@ Sibling folders are detected automatically. For a different root set `$env:CPP_Q
 
 To choose a separate destination use `-Destination D:\QtSDK` then set `$env:CPP_QT_WIN_SDK = 'D:\QtSDK'` for later commands. The default is the discovered SDK including the companion's `sdk` folder, otherwise `%LOCALAPPDATA%\cpp_qt_win_skills\sdk`. See [copied skill commands](../skills/cpp-qt-windows-development/references/toolchain.md).
 
-If setup fails, stop automated installation. Report the reason and remaining items. Offer `c++_win_qt_req/README.md` and `.\sdk\Setup.ps1 -Component NAME` from that repository for manual use. Let the developer supply their own trusted tools and repeat the check. Investigate a mismatched hash or choose a fresh destination.
+If setup fails, stop automated installation. Report the reason and remaining items. Offer [c--_win_qt_req/README.md](https://github.com/sovenov/c--_win_qt_req/blob/v1.0.0/README.md) and `.\sdk\Setup.ps1 -Component NAME` from that repository for manual use. Let the developer supply their own trusted tools and repeat the check. Investigate a mismatched hash or choose a fresh destination.
 
 ## Build and verify
 

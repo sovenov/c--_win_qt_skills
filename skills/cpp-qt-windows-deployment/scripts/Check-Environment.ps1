@@ -119,4 +119,4 @@ if (!$Details) {
 $osArch=if ('System.Runtime.InteropServices.RuntimeInformation' -as [type]) {
     [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
 } elseif ([Environment]::Is64BitOperatingSystem) {'X64'} else {'X86'}
-[ordered]@{Requirements=$plan;ExecutionPolicy=$policy;OS=$os;Architecture=$osArch;Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;OfflineQt=$offline;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6
+[ordered]@{Requirements=$plan;ExecutionPolicy=$policy;PolicyScopes=$(if ($windows) {@(Get-ExecutionPolicy -List | ForEach-Object {[pscustomobject]@{Scope="$($_.Scope)";Policy="$($_.ExecutionPolicy)"}})});OS=$os;Architecture=$osArch;Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;OfflineQt=$offline;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6

@@ -4,12 +4,20 @@
     "cmake": {
       "bytes": 19832619,
       "path": "packages/cmake.zip",
-      "sha256": "f8abc0dd19fc896c26519e8ec51f1927459e2cde694c0c0cea565fd936095329"
+      "sha256": "f8abc0dd19fc896c26519e8ec51f1927459e2cde694c0c0cea565fd936095329",
+      "version": "3.31.10"
+    },
+    "linguist": {
+      "bytes": 3791217,
+      "path": "packages/linguist-5.15.19.zip",
+      "sha256": "8c147aa14075a15651bf05a8d8c1f8896260e9caabad70c251eb784962aad48b",
+      "version": "5.15.19"
     },
     "ninja": {
       "bytes": 312450,
       "path": "packages/ninja.zip",
-      "sha256": "4e0d35750f6200647aecd3b314b9cc40b2b57912dc72528bda353f9d9763e539"
+      "sha256": "4e0d35750f6200647aecd3b314b9cc40b2b57912dc72528bda353f9d9763e539",
+      "version": "1.13.2"
     },
     "notices": {
       "bytes": 233980,
