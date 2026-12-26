@@ -27,6 +27,12 @@ $arguments=@('-NoProfile','-File',"$dev/scripts/Build-Project.ps1",'-Source',$sr
 & $shell @arguments *> "$root/build.log"
 if ($LASTEXITCODE) {throw "Initial build failed. See $root/build.log"}
 Add-Content -LiteralPath "$src/kit.h" -Value '#error dependency_probe'
-& $shell @arguments *> "$root/broken.log"
-if (!$LASTEXITCODE -or !(Select-String -LiteralPath "$root/broken.log" -Pattern 'C1189')) {throw 'Ninja failed to track the changed header'}
+# Windows PowerShell 5.1 treats redirected native stderr as an ErrorRecord.
+# Read the expected failed process to completion before checking its diagnostic.
+try {
+    $ErrorActionPreference='Continue'
+    & $shell @arguments *> "$root/broken.log"
+    $failed=$LASTEXITCODE
+} finally {$ErrorActionPreference='Stop'}
+if (!$failed -or !(Select-String -LiteralPath "$root/broken.log" -Pattern 'C1189')) {throw 'Ninja failed to track the changed header'}
 Write-Output "Version checks, no-overwrite and header tracking OK. Test evidence in $root"

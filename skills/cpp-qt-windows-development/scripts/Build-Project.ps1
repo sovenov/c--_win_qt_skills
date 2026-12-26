@@ -30,7 +30,20 @@ if (Test-Path -LiteralPath "$Build\CMakeCache.txt") {
     }
 }
 Push-Location -LiteralPath $Source
+$restoreInput=$null
 try {
+    # CMake decodes cl /showIncludes using the console input code page. cl
+    # writes the output code page. A mismatch silently drops Ninja header edges.
+    # Leave headless workers alone and restore the calling console on failure too.
+    $inputCodePage=$outputCodePage=$null
+    try {
+        $inputCodePage=[Console]::InputEncoding
+        $outputCodePage=[Console]::OutputEncoding
+    } catch [System.IO.IOException] {}
+    if ($inputCodePage -and $outputCodePage -and $inputCodePage.CodePage -ne $outputCodePage.CodePage) {
+        $restoreInput=$inputCodePage
+        [Console]::InputEncoding=$outputCodePage
+    }
     $static=if ($Linkage -eq 'Static') {'ON'} else {'OFF'}
     $software=if ($Graphics -eq 'Software') {'ON'} else {'OFF'}
     Invoke-Checked cmake.exe @('--preset',$Config,'-B',$Build,"-DCMAKE_CXX_STANDARD=$Standard","-DCMAKE_CXX_COMPILER:FILEPATH=$compiler","-DAPP_STATIC_QT:BOOL=$static","-DAPP_SOFTWARE:BOOL=$software")
@@ -47,5 +60,13 @@ try {
         }
         $reports | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath "$Build/pe-profile.json" -Encoding UTF8
     }
+    # Windows searches system32 before PATH. An older installed runtime can
+    # crash Qt Test before the first assertion even on a correctly linked build.
+    if ($Linkage -eq 'Shared' -and $Config -ne 'Debug' -and $env:VCToolsRedistDir) {
+        Copy-QtReleaseRuntime $Arch $Build
+    }
     Invoke-Checked ctest.exe @('--test-dir',$Build,'--output-on-failure','--no-tests=error')
-} finally {Pop-Location}
+} finally {
+    Pop-Location
+    if ($restoreInput) {[Console]::InputEncoding=$restoreInput}
+}

@@ -45,7 +45,7 @@ jobs:
           ./tests/guest-runner.ps1
           ./sdk/Setup.ps1 -All -VerifyOnly
           ./sdk/Build.ps1 -Example desktop -SingleExe -Software -Output .local/desktop
-          ./sdk/Build.ps1 -Template desktop -SingleExe -Software -Output .local/template
+          ./tests/incremental.ps1 -Output .local/template
           ./tests/tls/Test-Tls.ps1 -Kit sdk/qt-5.15.19-r1/x64-software-static -Arch x64 -Graphics Software -Linkage Static -Output .local/tls
           ./tests/discovery.ps1
   profiles:

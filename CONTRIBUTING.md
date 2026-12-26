@@ -9,6 +9,8 @@ Version all three skills and the release together. A patch corrects compatible b
 3. Check `sdk/Setup.ps1 -All -VerifyOnly`, then `tests/sdk.ps1` and `tests/tls/Test-Tls.ps1` per profile. Match `-Arch`, `-Graphics`, `-Linkage`, explicit TLS kit and new output directories. For Qt source and notice generation see [provenance](sdk/NOTICE.md). Commit reviewed archives and their manifest together. Keep `sdk/ms` and private data out of the index.
 4. Record hashes, platform, guest tests, static analysis and gaps separately. CI's manual `all_profiles` job covers the eight kits. `build_qt` separately builds shared Qt from source. Review the Qt licence first. Use only authorized guests. Do not publish without approval.
 
+Run `powershell -NoProfile -File tests/incremental.ps1 -Output .local/header-check` to exercise header tracking. The test edits only its own copy of the header and checks the compiler output timestamp.
+
 ## Local archives
 
 Use a reviewed clean commit and an empty output directory. A fixed ZIP time avoids future-dated CMake files across time zones. Adjust the version and names together.

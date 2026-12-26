@@ -38,12 +38,7 @@ if ($SQLite) {
     [void][IO.Directory]::CreateDirectory("$dir\sqldrivers")
     Copy-Item -LiteralPath "$Kit\plugins\sqldrivers\qsqlite.dll" -Destination "$dir\sqldrivers"
 }
-if (!$SystemCRT) {
-    if (!$env:VCToolsRedistDir) {throw 'Missing matching VC redist path'}
-    $crt=Get-Item -Path "$env:VCToolsRedistDir\$Arch\Microsoft.VC*.CRT" | Select-Object -First 1
-    if (!$crt) {throw 'Cannot locate release CRT'}
-    Get-ChildItem -LiteralPath $crt.FullName -Filter '*.dll' | Copy-Item -Destination $dir
-}
+if (!$SystemCRT) {Copy-QtReleaseRuntime $Arch $dir}
 if (!(Test-Path -LiteralPath "$dir\Qt5Core.dll")) {throw 'Missing Qt Core'}
 # Constrain plugin lookup to the shipped tree.
 "[Paths]`nPrefix=.`nPlugins=.`nQml2Imports=." | Set-Content -Encoding ASCII -LiteralPath "$dir\qt.conf"

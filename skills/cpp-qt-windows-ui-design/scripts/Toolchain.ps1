@@ -44,6 +44,26 @@ function Invoke-Checked([string]$Program,[string[]]$Arguments) {
     & $Program @Arguments
     if ($LASTEXITCODE -ne 0) {throw "$Program failed with exit $LASTEXITCODE"}
 }
+function Copy-QtReleaseRuntime([string]$Arch,[string]$Destination) {
+    if (!$env:VCToolsRedistDir) {throw 'Missing matching VC redist path'}
+    $crt=Get-Item -Path "$env:VCToolsRedistDir\$Arch\Microsoft.VC*.CRT" | Select-Object -First 1
+    if (!$crt -or !(Test-Path -LiteralPath "$($crt.FullName)/msvcp140.dll")) {throw 'Cannot locate release CRT'}
+    $files=Get-ChildItem -LiteralPath $crt.FullName -Filter '*.dll' -File
+    if ($env:CPP_QT_ACTIVE_MSVC) {
+        $meta=Get-Content -LiteralPath "$env:CPP_QT_ACTIVE_MSVC/toolchain.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+        $prefix="redist/$Arch/Microsoft.VC143.CRT/"
+        $listed=@($meta.files.PSObject.Properties.Name | Where-Object {$_.StartsWith($prefix) -and $_.EndsWith('.dll')})
+        if ($listed.Count -ne $files.Count) {throw 'Unexpected private runtime contents'}
+    }
+    foreach ($dll in $files) {
+        $target=Join-Path $Destination $dll.Name
+        $hash=(Get-FileHash -LiteralPath $dll.FullName).Hash
+        if ($env:CPP_QT_ACTIVE_MSVC -and $meta.files.($prefix+$dll.Name) -ne $hash) {throw 'Changed private runtime'}
+        if (Test-Path -LiteralPath $target) {
+            if ((Get-FileHash -LiteralPath $target).Hash -ne $hash) {throw 'Different app-local runtime. Choose a fresh output.'}
+        } else {Copy-Item -LiteralPath $dll.FullName -Destination $target}
+    }
+}
 function Resolve-QtPrefix([string]$Kit,[string]$SdkRoot,[string]$Arch,[string]$Graphics,[string]$Linkage) {
     # An explicit prefix always wins. Never browse PATH for another Qt.
     if ($Kit) {
