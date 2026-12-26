@@ -4,11 +4,12 @@ param(
     [ValidateSet('x64','x86')][string]$Arch='x64',
     [ValidateSet('Desktop','Software')][string]$Graphics='Desktop',
     [ValidateSet('Shared','Static')][string]$Linkage='Shared',
-    [string]$Destination=$PSScriptRoot,
+    [string]$Destination,
     [switch]$All, [switch]$VerifyOnly
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
+if (!$Destination) {$Destination=$PSScriptRoot}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=[IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination))
 $source=Join-Path $PSScriptRoot manifest.json
@@ -41,6 +42,13 @@ foreach ($key in (@('qtbase','qttools','patch','notices','tools')+@($selected)))
     $plan+=[pscustomobject]@{Key=$key;Path=$file.FullName;Target=$folder;Hash=$info.sha256}
 }
 if ($VerifyOnly) {Write-Output "SDK file hashes OK: $($plan.Count+4)"; return}
+foreach ($unit in $plan) {
+    $marker=Join-Path $unit.Target '.package-sha256'
+    if ((Test-Path -LiteralPath $unit.Target) -and
+        (!(Test-Path -LiteralPath $marker) -or (Get-Content -LiteralPath $marker -Raw).Trim() -ne $unit.Hash)) {
+        throw "Refusing to merge into $($unit.Target). Select a fresh destination."
+    }
+}
 [void][IO.Directory]::CreateDirectory($root)
 if ($root -ne $PSScriptRoot) {
     $copy=Join-Path $root 'manifest.json'
@@ -50,12 +58,7 @@ if ($root -ne $PSScriptRoot) {
     }
 }
 foreach ($unit in $plan) {
-    $marker=Join-Path $unit.Target '.package-sha256'
-    if (Test-Path -LiteralPath $unit.Target) {
-        if (!(Test-Path -LiteralPath $marker) -or (Get-Content -LiteralPath $marker -Raw).Trim() -ne $unit.Hash) {
-            throw "Refusing to merge into $($unit.Target). Select a fresh destination."
-        }
-    } else {
+    if (!(Test-Path -LiteralPath $unit.Target)) {
         $scratch=Join-Path $root ('.extract-'+[guid]::NewGuid().ToString('N'))
         [void][IO.Directory]::CreateDirectory($scratch)
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($unit.Target))

@@ -11,9 +11,10 @@ param(
     [Parameter(Mandatory)][string]$Output,
     [ValidateSet('x64','x86')][string]$Arch='x64',
     [switch]$SingleExe,[switch]$Software,
-    [string]$SdkRoot=$PSScriptRoot
+    [string]$SdkRoot
 )
 $ErrorActionPreference='Stop'
+if (!$SdkRoot) {$SdkRoot=$PSScriptRoot}
 if (Test-Path -LiteralPath $Output) {throw 'Use a fresh -Output directory'}
 $shell=(Get-Process -Id $PID).Path
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot/..").ProviderPath
