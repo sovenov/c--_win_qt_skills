@@ -1,6 +1,6 @@
 # cpp_qt_win_skills
 
-[English](README.md) · [Галерея](index.html) · [Результаты испытаний](docs/verification.ru.md) · [История](CHANGELOG.ru.md) · [План](DEVELOPMENT_PLAN.md)
+[English](README.md) · [Галерея](index.html) · [Результаты испытаний](docs/sdk-verification.ru.md) · [История](CHANGELOG.ru.md) · [План](DEVELOPMENT_PLAN.md)
 
 Три самостоятельных скилла для разработки приложений Windows на C++ и Qt в Codex, Claude Code и других агентах с поддержкой SKILL.md.
 
@@ -13,6 +13,18 @@
 **Для новых проектов используется строго Qt 5.15.19 Open Source.** Другая установленная версия не подставляется. Сменить версию можно только по прямому указанию пользователя. Существующие проекты сохраняют свой стек, системные требования и версию Qt. Комплектные шаблоны и команды для Qt рассчитаны на 5.15.19.
 
 По умолчанию выбраны C++20, Qt Widgets, динамическая линковка, MSVC v143, CMake, Ninja и x64. Есть варианты C++17, v142 и x86. Нижняя цель — Windows 10 Enterprise LTSB 2016, версия 1607, сборка 14393. Работа продолжается и без ВМ. [Официальная матрица Qt](https://doc.qt.io/archives/qt-5.15/windows.html) и [результаты конкретных запусков](docs/verification.ru.md) приведены отдельно.
+
+## Собрать без интернета
+
+В полном репозитории есть [готовый SDK](sdk/README.ru.md) для x64 и x86. Установите на машине разработчика MSVC v143 с инструментами x64/x86 и Windows SDK, если их ещё нет. CMake, CTest, Ninja, Qt и исходные архивы уже включены. Откройте PowerShell в корне проекта.
+
+```powershell
+powershell -NoProfile -File sdk/Build.ps1 -Example style-lab -SingleExe -Software -Output .local/my-lab
+```
+
+Приложение будет в `.local/my-lab/app/style-lab.exe`. Папка результата должна быть новой. Флаг `-SingleExe` включает статическую Qt с плагинами и статическую среду выполнения C++. Флаг `-Software` исключает графические зависимости приложения от D3D, DXGI и OpenGL. Флаги независимы. Для обычного комплекта с DLL опустите оба. Для x86 добавьте `-Arch x86`.
+
+[Результаты восьми сборок](docs/sdk-verification.ru.md) · [Исходники и лицензии](sdk/NOTICE.md) · [Проверка первых версий](docs/verification.ru.md). Перед поставкой статического приложения отдельно подготовьте соответствующие исходники, уведомления и материалы для повторной компоновки.
 
 ## Посмотреть без установки
 
@@ -39,7 +51,7 @@ Copy-Item -LiteralPath "skills/$name" -Destination $parent -Recurse
 - `$cpp-qt-windows-ui-design Воспроизведи окно по скриншоту и проверь навигацию с клавиатуры при 125%.`
 - `$cpp-qt-windows-deployment Проверь папку релиза x86. Укажи, что ещё нужно проверить на Windows 10 1607.`
 
-## Собрать первое приложение
+## Альтернативная сборка Qt из исходников
 
 Нужны инструменты C++ для x64/x86, Windows SDK, CMake 3.21+, Ninja и PowerShell. Команды выполняются из корня этого проекта. Вместо pwsh можно использовать powershell для Windows PowerShell 5.1. [Подробности сборки и варианты окружения](skills/cpp-qt-windows-development/references/toolchain.md).
 
@@ -74,8 +86,8 @@ python tests/gallery.py --native .local/check-x64/package/style-lab.exe
 python tools/pack.py dist/skills
 ```
 
-Тестовый каталог по умолчанию использует установленный MSVC Runtime. Для проверки локальной поставки разрешённых библиотек предусмотрен `-AppLocalCRT`. Отчёт audit.json сохраняет статические ограничения. Перед выпуском прочтите [инструкцию по упаковке](skills/cpp-qt-windows-deployment/references/release.md) и [условия проверки лицензий](skills/cpp-qt-windows-deployment/references/licensing.md).
+В динамической сборке локальные библиотеки Visual C++ добавляются по умолчанию. Для проверки с установленной средой укажите `-SystemCRT`. Отчёт audit.json сохраняет статические ограничения. Перед выпуском прочтите [инструкцию по упаковке](skills/cpp-qt-windows-deployment/references/release.md) и [условия проверки лицензий](skills/cpp-qt-windows-deployment/references/licensing.md).
 
 Отдельная команда `pwsh -NoProfile -File tests/installer.ps1 -Kit $kit` действительно создаёт и запускает два тестовых установщика в новом временном каталоге. Регистрация в списке программ и ярлыки отключены. Обычные тесты не запускают установщики и ВМ.
 
-Для продолжения разработки см. [AGENTS.md](AGENTS.md), [исследование Rust-проекта](docs/research.md) и [методику оценки](tests/evaluation/README.md). Собственный код и документация доступны по [MIT](LICENSE). Для Qt и сторонних материалов действуют их собственные условия. В архивах скиллов нет SDK, бинарных сборок и исходных архивов Qt.
+Для продолжения разработки см. [AGENTS.md](AGENTS.md), [исследование Rust-проекта](docs/research.md) и [методику оценки](tests/evaluation/README.md). Собственный код и документация доступны по [MIT](LICENSE). Для Qt и сторонних материалов действуют их собственные условия. Отдельные ZIP скиллов остаются компактными. Готовые комплекты Qt, инструменты и архивы исходников входят в полный репозиторий.

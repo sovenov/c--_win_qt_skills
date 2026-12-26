@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string[]]$QtRoots=@(), [string[]]$ApprovedVM=@())
+param([string[]]$QtRoots=@(), [string[]]$ApprovedVM=@(),[string]$SdkRoot=$env:CPP_QT_WIN_SDK)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
 $windows=$env:OS -eq 'Windows_NT'
@@ -13,6 +13,23 @@ $sdks=@()
 $vms=@()
 $vs=@()
 $notes=@()
+$offline=$null
+if (!$SdkRoot) {$SdkRoot=Join-Path $PSScriptRoot '../../../sdk'}
+if (Test-Path -LiteralPath "$SdkRoot/manifest.json" -PathType Leaf) {
+    try {
+        $m=Get-Content -LiteralPath "$SdkRoot/manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($m.version -eq '5.15.19' -and $m.edition -eq 'OpenSource') {
+            $QtRoots+=@((Resolve-Path -LiteralPath $SdkRoot).ProviderPath)
+            $available=@($m.files.psobject.Properties.Name | Where-Object {$_ -match '^x(64|86)-(desktop|software)-(static|shared)$'})
+            $ready=@($available | Where-Object {Test-Path -LiteralPath "$SdkRoot/qt-5.15.19/$_/qt-build.json" -PathType Leaf})
+            $offline=[ordered]@{Version=$m.version;Declared=$available;Extracted=$ready;Verified=$false}
+            foreach ($tool in 'cmake','ninja') {
+                $sub=if ($tool -eq 'cmake') {'cmake/bin'} else {'ninja'}
+                if (Test-Path -LiteralPath "$SdkRoot/tools/$sub/$tool.exe") {$bins[$tool]+="$SdkRoot/tools/$sub/$tool.exe"}
+            }
+        } else {$notes+='Ignoring incompatible SDK manifest'}
+    } catch {$notes+='Cannot read optional SDK manifest'}
+}
 if ($windows) {
     $w=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     $os="$($w.EditionID) $($w.DisplayVersion) build $($w.CurrentBuild).$($w.UBR)"
@@ -78,4 +95,4 @@ if ($windows) {
     }
 }
 $mode=if (!$windows) {'limited'} elseif ($vms | Where-Object Approved) {'local+approved-candidates'} else {'local'}
-[ordered]@{OS=$os;Architecture=[Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString();Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6
+[ordered]@{OS=$os;Architecture=[Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString();Mode=$mode;PowerShell="$($PSVersionTable.PSVersion)";VisualStudio=$vs;SDK=$sdks;OfflineQt=$offline;Qt=$kits;Commands=$bins;FileVersions=$versions;VM=$vms;Notes=$notes} | ConvertTo-Json -Depth 6

@@ -1,6 +1,6 @@
 # cpp_qt_win_skills
 
-[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/verification.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
+[Русский](README.ru.md) · [Offline gallery](index.html) · [Measured results](docs/sdk-verification.md) · [Source review](docs/research.md) · [History](CHANGELOG.md)
 
 Three independent Agent Skills for building Windows desktop software with C++ and Qt. Each directory works by itself in Codex, Claude Code or another agent supporting SKILL.md.
 
@@ -10,9 +10,19 @@ Three independent Agent Skills for building Windows desktop software with C++ an
 | [cpp-qt-windows-ui-design](skills/cpp-qt-windows-ui-design/SKILL.md) | Live Qt Widgets Style Lab, offline Russian gallery, 16 looks, 12 layouts, 64 controls and patterns, capture and comparison |
 | [cpp-qt-windows-deployment](skills/cpp-qt-windows-deployment/SKILL.md) | Standalone desktop sample, deployment, PE/API Set analysis, licence inventory, ZIP, Inno Setup and optional guest testing |
 
-**New applications require Qt 5.15.19 Open Source exactly**, shared libraries, Widgets by default, C++20 or C++17 where needed, MSVC v143 or v142, CMake presets and Ninja. No automatic fallback. Changing Qt versions requires an explicit user instruction. Keep an existing application's Qt version, architecture, conventions and OS floor. The supplied templates and kit-specific helpers target 5.15.19.
+**New applications require Qt 5.15.19 Open Source exactly**, shared libraries by default, Widgets by default, C++20 or C++17 where needed, MSVC v143 or v142, CMake presets and Ninja. No automatic fallback. Changing Qt versions requires an explicit user instruction. Keep an existing application's Qt version, architecture, conventions and OS floor. The supplied templates and kit-specific helpers target 5.15.19.
 
 Target Windows 10 Enterprise LTSB 2016 version 1607 build 14393 through Windows 11. The [Qt matrix](https://doc.qt.io/archives/qt-5.15/windows.html) and this project's tested configurations have different scope. See [the actual matrix](docs/verification.md). Virtualization is optional.
+
+## Build offline
+
+The complete repository includes [eight local SDK profiles](sdk/README.md) for x64 and x86. On a Windows x64 host with MSVC v143 x64/x86 tools and Windows SDK, run from the repository root using an unused output directory.
+
+```powershell
+powershell -NoProfile -File sdk/Build.ps1 -Example style-lab -SingleExe -Software -Output .local/my-lab
+```
+
+Run `.local/my-lab/app/style-lab.exe`. The independent -SingleExe and -Software switches select embedded Qt plugins with the static CRT and raster-only Qt without D3D, DXGI or OpenGL imports. Omit both for the default shared Desktop kit. Add -Arch x86 for 32-bit. CMake, CTest, Ninja, Qt and the matching Qt sources are bundled. Review the [test matrix](docs/sdk-verification.md), [distribution terms](sdk/NOTICE.md) and [previous tests](docs/verification.md). Provide corresponding source, notices and relinking material where required.
 
 ## Start without installing anything
 
@@ -37,7 +47,7 @@ Restart discovery in a fresh session. Invoke `$cpp-qt-windows-development` in Co
 - `$cpp-qt-windows-ui-design Reproduce the attached settings window at 125% and verify keyboard order.`
 - `$cpp-qt-windows-deployment Inspect my staged x86 release and explain which 1607 imports remain unverified.`
 
-## Build a first program
+## Alternative source build
 
 Use a Windows host with x64/x86 Visual C++ tools, Windows SDK, CMake 3.21+, Ninja and PowerShell. See [the build recipe](skills/cpp-qt-windows-development/references/toolchain.md) for prerequisites, source provenance and exact switches. Commands run from this repository root. Use a new scratch path outside the repository if its name contains spaces. Each skill includes the same build helpers.
 
@@ -70,6 +80,6 @@ python tests/gallery.py --native .local/check-x64/package/style-lab.exe
 python tools/pack.py dist/skills
 ```
 
-The normal test stage uses the installed MSVC runtime. Add -AppLocalCRT for authorized local redistribution tests. For x86 use the matching prefix and -Arch x86. For the native desktop sample lifecycle use `pwsh -NoProfile -File tests/installer.ps1 -Kit $kit` after reviewing the isolated test. It builds two setup programs without registration or shortcuts, runs them in a new temporary directory and verifies removal. No VM or installer runs during ordinary unit tests. Consult [deployment guidance](skills/cpp-qt-windows-deployment/references/release.md) and [the licensing checklist](skills/cpp-qt-windows-deployment/references/licensing.md) before distributing anything.
+Shared stages include release MSVC runtime libraries by default. Use -SystemCRT for a documented installed runtime prerequisite. For x86 use the matching prefix and -Arch x86. For the native desktop sample lifecycle use `pwsh -NoProfile -File tests/installer.ps1 -Kit $kit` after reviewing the isolated test. It builds two setup programs without registration or shortcuts, runs them in a new temporary directory and verifies removal. No VM or installer runs during ordinary unit tests. Consult [deployment guidance](skills/cpp-qt-windows-deployment/references/release.md) and [the licensing checklist](skills/cpp-qt-windows-deployment/references/licensing.md) before distributing anything.
 
-For authors use [AGENTS.md](AGENTS.md) and [the checklist](DEVELOPMENT_PLAN.md). Prepare an offline [evaluation](tests/evaluation/README.md) without calling a model. Each skill includes a copy of the MIT notice. Project content is [MIT](LICENSE) except identified third-party material. Qt, runtimes and other dependencies retain their own terms. No Qt binaries or sources are included in the skill archives.
+For authors use [AGENTS.md](AGENTS.md) and [the checklist](DEVELOPMENT_PLAN.md). Prepare an offline [evaluation](tests/evaluation/README.md) without calling a model. Each skill includes a copy of the MIT notice. Project content is [MIT](LICENSE) except identified third-party material. Qt, runtimes and other dependencies retain their own terms. Individual skill archives stay small. The complete repository carries the ready-to-extract SDK and original source archives.

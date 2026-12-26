@@ -14,7 +14,7 @@ def pairs():
         if dst == DEV:
             continue
         for name in ('Build-Qt.ps1', 'Build-Project.ps1', 'Toolchain.ps1', 'Check-Environment.ps1',
-                     'Measure-Performance.ps1'):
+                     'Measure-Performance.ps1','Test-BuildProfile.ps1'):
             yield DEV / 'scripts' / name, dst / 'scripts' / name
         for name in ('kit.h', 'Kit.cmake', 'CMakeLists.txt', 'CMakePresets.json', 'kit_test.cpp'):
             yield DEV / 'assets/examples' / name, dst / 'assets/examples' / name

@@ -33,17 +33,57 @@ function Invoke-Checked([string]$Program,[string[]]$Arguments) {
     & $Program @Arguments
     if ($LASTEXITCODE -ne 0) {throw "$Program failed with exit $LASTEXITCODE"}
 }
-function Assert-QtKit([string]$Kit,[string]$Arch,[string]$Toolset) {
+function Resolve-QtPrefix([string]$Kit,[string]$SdkRoot,[string]$Arch,[string]$Graphics,[string]$Linkage) {
+    # An explicit prefix always wins. Never browse PATH for another Qt.
+    if ($Kit) {
+        if ($SdkRoot) {throw 'Choose either -Kit or -SdkRoot'}
+        return (Resolve-Path -LiteralPath $Kit).ProviderPath
+    }
+    if (!$SdkRoot) {$SdkRoot=$env:CPP_QT_WIN_SDK}
+    if (!$SdkRoot) {$SdkRoot=Join-Path $PSScriptRoot '../../../sdk'}
+    $name=("$Arch-$Graphics-$Linkage").ToLowerInvariant()
+    $folder=Join-Path $SdkRoot "qt-5.15.19/$name"
+    if (!(Test-Path -LiteralPath "$folder/qt-build.json" -PathType Leaf)) {
+        throw "Missing exact Qt 5.15.19 Open Source $name. Use sdk/Setup.ps1 -Arch $Arch -Graphics $Graphics -Linkage $Linkage or supply -Kit."
+    }
+    return (Resolve-Path -LiteralPath $folder).ProviderPath
+}
+function Enable-QtBuildTools([string]$Kit) {
+    if (Test-Path -LiteralPath "$Kit/../../manifest.json" -PathType Leaf) {
+        $tools=[IO.Path]::GetFullPath("$Kit/../../tools")
+        foreach ($exe in 'cmake/bin/cmake.exe','cmake/bin/ctest.exe','ninja/ninja.exe') {
+            if (!(Test-Path -LiteralPath "$tools/$exe" -PathType Leaf)) {throw "Incomplete portable SDK. Missing $exe"}
+        }
+        $env:Path="$tools\cmake\bin;$tools\ninja;$env:Path"
+    }
+}
+function Assert-QtKit([string]$Kit,[string]$Arch,[string]$Toolset,[string]$Linkage='Shared',[string]$Graphics='Desktop') {
     $pri=Get-Content -LiteralPath "$Kit\mkspecs\qconfig.pri"
     $machine=if ($Arch -eq 'x64') {'x86_64'} else {'i386'}
     if (!($pri -match '^QT_EDITION\s*=\s*OpenSource\s*$') -or !($pri -match "^QT_ARCH\s*=\s*$machine\s*$") -or
-        !($pri -match '^QT_VERSION\s*=\s*5\.15\.19\s*$') -or !(Test-Path -LiteralPath "$Kit\bin\Qt5Core.dll")) {
-        throw "Require shared Qt 5.15.19 Open Source for $Arch"
+        !($pri -match '^QT_VERSION\s*=\s*5\.15\.19\s*$')) {
+        throw "Require Qt 5.15.19 Open Source for $Arch"
+    }
+    $dll=Test-Path -LiteralPath "$Kit/bin/Qt5Core.dll" -PathType Leaf
+    if ($Linkage -eq 'Static') {
+        if ($dll -or !(Test-Path -LiteralPath "$Kit/lib/Qt5Core.lib") -or !($pri -match '^QT_CONFIG\s*\+?=.*\bstatic_runtime\b')) {
+            throw 'Expected Qt -static -static-runtime with MSVC'
+        }
+    } elseif (!$dll) {throw 'Expected shared Qt'}
+    if ($Graphics -eq 'Software') {
+        $features=Get-Content -LiteralPath "$Kit/mkspecs/modules/qt_lib_gui_private.pri"
+        if (!($features -match 'disabled_features\s*=.*\bdirect3d11\b') -or !($features -match 'disabled_features\s*=.*\bdxgi\b')) {
+            throw 'This kit has no Software profile'
+        }
     }
     if ((& "$Kit\bin\qmake.exe" -query QT_VERSION) -ne '5.15.19' -or $LASTEXITCODE) { throw 'Wrong qmake' }
     if ((& "$Kit\bin\qmake.exe" -query QMAKE_XSPEC) -ne 'win32-msvc') { throw 'Require MSVC Qt kit' }
     if (Test-Path -LiteralPath "$Kit\qt-build.json") {
         $recipe=Get-Content -LiteralPath "$Kit\qt-build.json" -Raw | ConvertFrom-Json
+        if ($recipe.version -ne '5.15.19' -or $recipe.edition -ne 'OpenSource' -or $recipe.arch -ne $Arch -or
+            ($recipe.linkage -and $recipe.linkage -ne $Linkage) -or ($recipe.graphics -and $recipe.graphics -ne $Graphics)) {
+            throw 'Qt kit recipe mismatch. Supply matching -Arch, -Linkage and -Graphics.'
+        }
         if ($Toolset -eq 'v142' -and [version]$recipe.compiler -ge [version]'14.30') {throw 'Use v143 for this kit'}
     }
 }

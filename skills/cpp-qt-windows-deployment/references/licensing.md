@@ -10,3 +10,14 @@ Use primary documents from the exact sources. Select terms per component. A prop
 - Run `python scripts/notices.py STAGE QTBASE_SOURCE NEW_OUTPUT --archive ARCHIVE --recipe RECIPE_JSON`. Add --component IDs from the build's qt_attribution.json records, or inspect the candidate list first. Copy reviewed notices and texts into the stage and publish verified sources separately if appropriate. Include build flags and all patches. Review missing metadata, actual binary-to-source mapping, other modules and CRT rights manually.
 
 [Qt obligations](https://www.qt.io/development/open-source-lgpl-obligations) · [Qt 5.15 licensing](https://doc.qt.io/archives/qt-5.15/licensing.html) · [GNU LGPLv3](https://www.gnu.org/licenses/lgpl-3.0.html) · [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) · [Microsoft redistribution](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files).
+
+## Preserve a relink option
+
+For supplied Release static MSVC/Ninja starters, retain build output. Export the application objects separately. Explicitly list the target's Qt modules beyond Core. Use Widgets for desktop/style-lab, Sql for sqlite, Widgets and Concurrent for transfer and Gui for acceleration. Check other libraries, flags, resources, tool inputs, installation information and rights on a per-product basis. Include all necessary material. Keep private credentials, debug data and paths out of distributed objects. Test from a new directory with a compatible modified library and a clean target machine before making any compliance claim.
+
+```powershell
+powershell -NoProfile -File scripts/Export-Relink.ps1 -Build BUILD -Target desktop -Modules Widgets -Output RELINK
+powershell -NoProfile -File RELINK/Relink.ps1 -Kit COMPATIBLE_STATIC_PREFIX -Output NEW_BUILD
+```
+
+The bundle includes code to regenerate plugin registration units from the recipient's kit. The original EXE digest is informational. No signature or file-digest lock is enforced. For custom projects adapt the recipe for all object files, build options and generated code. Keep relink materials and source delivery accessible separately from the single runnable file. The exporter alone cannot establish compliance.

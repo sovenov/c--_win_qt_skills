@@ -3,6 +3,7 @@
 #include <QImage>
 #include <QTextStream>
 #include <QElapsedTimer>
+#ifndef APP_SOFTWARE
 #include <d3d11.h>
 #include <wrl/client.h>
 
@@ -37,6 +38,7 @@ static QImage draw(D3D_DRIVER_TYPE type) {
     context->Unmap(staging.Get(),0);
     return result;
 }
+#endif
 
 int main(int argc,char **argv) {
     if (!kitMatches()) return 10;
@@ -46,11 +48,14 @@ int main(int argc,char **argv) {
     QElapsedTimer timer;
     timer.start();
     QImage image;
-    QString backend="D3D11";
+    QString backend;
+#ifndef APP_SOFTWARE
+    backend="D3D11";
     if (!app.arguments().contains("--software")) {
         if (!app.arguments().contains("--warp")) image=draw(D3D_DRIVER_TYPE_HARDWARE);
         if (image.isNull()) { backend="WARP"; image=draw(D3D_DRIVER_TYPE_WARP); }
     }
+#endif
     if (image.isNull()) {
         backend="QImage CPU";
         image=QImage(320,180,QImage::Format_RGBA8888);

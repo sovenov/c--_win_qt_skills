@@ -9,3 +9,9 @@ From the skill directory, with Python 3.10+ and pefile==2024.8.26, run `python s
 5. Match the VC runtime to architecture and toolset. Confirm redistribution rights and the actual runtime's minimum OS. Check nested dependencies before rebuilding the application. For 1607 validate on the real target. Never infer that from a host SDK, manifest, compiler flag, file version or successful host launch.
 
 [Microsoft PE](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format) · [API sets](https://learn.microsoft.com/en-us/windows/win32/apiindex/windows-apisets) · [DPI](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setprocessdpiawarenesscontext) · [CRT](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+
+## Profile gates
+
+Run `python scripts/audit.py STAGE --single-exe --software --arch x64` for an isolated static CPU-only EXE. Use the switches independently. Keep logs, object files and notices outside this test directory. A static Qt program uses embedded plugins. Verify a real window, SQLite transaction, resource decode and other requested features. In a shared stage retain --gui, --sqlite or --images as needed. Include every DLL when checking --software.
+
+The GPU gate rejects D3D, D2D, DXGI, EGL, GLES, desktop OpenGL and Vulkan payloads or imports, including delay imports. The single-exe gate rejects external Qt and VC runtime imports and extra files. Check remaining imports against trusted target OS exports and test late loads. scripts/Test-BuildProfile.ps1 uses MSVC dumpbin in an initialized toolchain as an independent build guard. A file existing in the developer's System32 cannot establish that it ships on every target. Never remove system DLLs to test this.

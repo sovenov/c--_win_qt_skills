@@ -35,6 +35,8 @@ jobs:
         run: |
           ./skills/cpp-qt-windows-development/scripts/Check-Environment.ps1
           ./tests/guest-runner.ps1
+          ./sdk/Setup.ps1 -All -VerifyOnly
+          ./sdk/Build.ps1 -Example desktop -SingleExe -Software -Output .local/desktop
   native:
     if: github.event_name == 'workflow_dispatch' && inputs.build_qt
     runs-on: windows-2022

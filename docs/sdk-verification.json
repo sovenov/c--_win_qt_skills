@@ -1,0 +1,695 @@
+{
+  "date": "2026-12-26",
+  "version": "5.15.19",
+  "edition": "OpenSource",
+  "compiler": "v143 14.44.35207",
+  "configuration": "Release",
+  "host": "Windows 11 IoT Enterprise LTSC 26100.9168 x64",
+  "guest": "Windows 10 Enterprise LTSB 2016 14393.2430 x64",
+  "manifest_sha256": "308dd6dbc01101342118766bccbcde434c2bb8dd031df967581c98a81037cdd2",
+  "verified_input_bytes": 371903366,
+  "profiles": {
+    "x64-desktop-shared": {
+      "ctest_passed": 15,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "d3d4a3e99c6918f9b35ec2abb0f3a9bc090d9b82ca044833a8494292f62d9091",
+          "size": 16384,
+          "host_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "53bb626796b40c65fd776896a282a18403bba5556fced5b9685dbc31996115f0",
+          "size": 46592,
+          "host_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "27b0648aa61a0e94aecc634bfcd8b3ba99c552a44b30deb2e7225b5106dbd2ac",
+          "size": 14848,
+          "host_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "5886a23c820c16a55fce73627f81d99ccd54678a3720464b2de1b429d75b1254",
+          "size": 20480,
+          "host_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "0f6c81787d57099e4b43ae0ea1cbcd5cd871c1851e0d98352c470a267b6edd2b",
+          "size": 32256,
+          "host_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "9263299e6f4891814904d1e14fcd06fa3cc57a171ebcdfa2cbae8220c48dcbed",
+          "size": 26624,
+          "host_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "2f397877fc225d5bdd671d7a2289650f77febd05ed54d1a11d174bf79b504c3a",
+          "size": 17920,
+          "host_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "0d63ec01c8317401e376235d8490070a74b048a11188418b1826c32aff189224",
+          "size": 238592,
+          "host_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "06891feb3bbcfcbc2d3f8465f2ab15bc6f59d0fa492896dfb517a23cc3b744d9",
+          "size": 56320,
+          "host_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "ac52b2969b565d96444c89a32776ea318b1a0310f848b4af37019b167a233ce6",
+          "size": 31744,
+          "host_exit": 0
+        }
+      ],
+      "pe_count": 31,
+      "graphics_imports": [
+        "d3d11.dll",
+        "dxgi.dll",
+        "opengl32.dll"
+      ],
+      "qt_or_external_crt": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "qt5core.dll",
+        "qt5gui.dll",
+        "qt5sql.dll",
+        "qt5widgets.dll",
+        "vcruntime140.dll",
+        "vcruntime140_1.dll"
+      ],
+      "pe_status": [
+        "review"
+      ]
+    },
+    "x64-desktop-static": {
+      "ctest_passed": 15,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "646034ae0106b64d0b086f64ff17fc63f4109265af152c909a52e533c22ee050",
+          "size": 9596416,
+          "host_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "1bc5aa0289805f12b858240ff6843ea5b77c9a5332409193ef17cb4921e93bba",
+          "size": 14225920,
+          "host_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "571334a232e292f9699338aa4a20fb729b8184d5fef14a323fa513a8d54bdedf",
+          "size": 3462144,
+          "host_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "931783645eb55eea5c57daec6bf67d16c3387631d3855260a106a2ff19d90850",
+          "size": 3465728,
+          "host_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "52e6043ce28e846a8e1eb1dad096bf351dbe92e2919e498d136910a37b2f6f74",
+          "size": 14216192,
+          "host_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "afc02ab4314add9c22280421fc13400133197c9b1e313e449543b15608a032d9",
+          "size": 14223872,
+          "host_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "0b7da758ca13430fdaf87ea0cc09b66f2b4a0deb04a560ebd04bcf8177b2093f",
+          "size": 5094912,
+          "host_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "7203bb8054d8d234254ad47ede4cd14953737af923c2169b2bfe0c84862baca0",
+          "size": 14771712,
+          "host_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "7306910892a583901490b2054ff273cdd0318b4b211d293d1cc0b0b631a63b01",
+          "size": 14298112,
+          "host_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "56b6e47185c58b6769b07332eabd205e4b7524419b6d984c03622d6b2726cff5",
+          "size": 14225408,
+          "host_exit": 0
+        }
+      ],
+      "pe_count": 10,
+      "graphics_imports": [
+        "d3d11.dll"
+      ],
+      "qt_or_external_crt": [],
+      "pe_status": [
+        "review"
+      ]
+    },
+    "x64-software-shared": {
+      "ctest_passed": 14,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "929ef62dfa80a6152c67e68dcec51dea257cbb73f298aa39c30894ef1a7de79d",
+          "size": 13312,
+          "host_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "e8de56ef1c95a6f03caee511ca71670091cded347b6261d30f250a2fd19f8215",
+          "size": 46592,
+          "host_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "1fa4e5b7f98c09ddcbf126ec5f26550e801a8eec7bffc1dae4d77985c00e96b2",
+          "size": 14848,
+          "host_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "a286fe4cb2a09ba231ebe38edc2a76d377a0b4504ccc320c122ef278c6ec1d28",
+          "size": 20480,
+          "host_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "767c709d1de1fe2d9ff30821d4b37967f6033b809c59cec872fd540f5f65305a",
+          "size": 32256,
+          "host_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "3b7c0847db261554824028ff0fb9d092f38d34b6e5d165f1fbd35845dc11a801",
+          "size": 26624,
+          "host_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "a3e43006e7f64a103db230e64b51e7e87c0d92ad99457cc883378baa2ef7a07a",
+          "size": 17920,
+          "host_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "8a9a8806dec3372c320c24d4da4911a23cc8e9edf159d3569cd55f260af040ab",
+          "size": 238592,
+          "host_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "4f0711ab7d41b3d0f303e0cec527244e54f0fd4bd3a29f72dbdf0e962623ddc8",
+          "size": 56320,
+          "host_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "0a4ff3b3297fed2f5ac2cebff70596ec222ea4a62c70fe174c6cf4287ce03784",
+          "size": 31744,
+          "host_exit": 0
+        }
+      ],
+      "pe_count": 31,
+      "graphics_imports": [],
+      "qt_or_external_crt": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "qt5core.dll",
+        "qt5gui.dll",
+        "qt5sql.dll",
+        "qt5widgets.dll",
+        "vcruntime140.dll",
+        "vcruntime140_1.dll"
+      ],
+      "pe_status": [
+        "review"
+      ]
+    },
+    "x64-software-static": {
+      "ctest_passed": 14,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "08e36df56dd7e94144a348a78b8037df4d645d939f2a6ff30d6f788c32eec9cf",
+          "size": 9141760,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "d171fa9baeea8654d9c0e587451e68ccb6df0497a803312bd6408a6e726fb491",
+          "size": 13764096,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "9a5a3d81e2c13d46587fea50d9eadd4f6cfb726139a412c060869eecd69d41d9",
+          "size": 3462144,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "454f9465727416f15f92d88657e41dd821d3d46a269910303ff4a2b6e694b6f8",
+          "size": 3465728,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "b87089db44443dcf933c2148e09ff10ca779e43b0c82d8523d04d556dfeeb9e7",
+          "size": 13754368,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "8055651029f07ce453359e4b9f5212900cfbcbdc5d621490d79376726b1f8ce5",
+          "size": 13762048,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "e99a69cb3d4f0ca6d9a56764ee75390f040e85b1f602d64980f97e64b70047c0",
+          "size": 5094912,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "c06d27f2fd6363c54f06919fa426602aa02a88c3f690dcde2d97d0c405c9ae49",
+          "size": 14307840,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "df342328b848dd38d0d53de0a73a69a8ecddbd3b359e78ccdca1ecd4e96f0f06",
+          "size": 13836800,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "99a5878545a4663ed06633552f14d105cd5a1c1fbf861e4f7f730a2d278cfba9",
+          "size": 13764096,
+          "host_exit": 0,
+          "guest_exit": 0
+        }
+      ],
+      "style_lab_loaded_count_at_observation": 47,
+      "style_lab_loaded_graphics_matches": [],
+      "pe_count": 10,
+      "graphics_imports": [],
+      "qt_or_external_crt": [],
+      "pe_status": [
+        "review"
+      ]
+    },
+    "x86-desktop-shared": {
+      "ctest_passed": 15,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "4aa6e2ea19d607ad123b9140082fb3c61c63a1a6c76fa96aba2d8da81a85b636",
+          "size": 14848,
+          "host_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "8e9853de4c0f83f305ef6c58ae882aba9a9f77989d3eb4310ee4b3fde7eb8866",
+          "size": 39936,
+          "host_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "5b8b4dcb38a502bbc651c041b8d7253f1573ded4114eabad2c7feaa1e975cf55",
+          "size": 12800,
+          "host_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "89616d055980e05ad0912ce978024b4604cf4c96cb3279bc17587aff2b0e6b37",
+          "size": 17408,
+          "host_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "de4a4c4e6b4ff1791c6edd3851bd4bc33b554c79676fe3b7ca81feadffa324ca",
+          "size": 27136,
+          "host_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "652f647956c3f836eaf1e91729674fb57c371692d1cbb7692ed95c41428a2a82",
+          "size": 22528,
+          "host_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "28bfaaddf2c00d16aa35b0798f41d883dab60236e143bc6853fde39f3afacbc6",
+          "size": 15360,
+          "host_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "bda899377a16aa40fd5bee613be27b2da868e4173999abf03c14e48193d63de7",
+          "size": 207360,
+          "host_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "06f2b075dcd382729b1eb1d254271c1ee46a945609d719e045a762b43e756369",
+          "size": 49664,
+          "host_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "e7bacb9d3a702badc3d6eef230f707aa4515d5db9d13481442ca094367207753",
+          "size": 26112,
+          "host_exit": 0
+        }
+      ],
+      "pe_count": 30,
+      "graphics_imports": [
+        "d3d11.dll",
+        "dxgi.dll",
+        "opengl32.dll"
+      ],
+      "qt_or_external_crt": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "qt5core.dll",
+        "qt5gui.dll",
+        "qt5sql.dll",
+        "qt5widgets.dll",
+        "vcruntime140.dll"
+      ],
+      "pe_status": [
+        "review"
+      ]
+    },
+    "x86-desktop-static": {
+      "ctest_passed": 15,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "ab452651ce72c74f8f7a1cd51d8a5961098a54d162e8e8d606f69bf6c9a8e15c",
+          "size": 8167936,
+          "host_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "03ec2ea6a0ce823cddddca3b72be76ee96a43dc8a878ed3d4ae3033a88edaf1d",
+          "size": 11822592,
+          "host_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "101955a262b6e6eae61033cb2fcd4c3697c5f85c4a210c2eed91ab77844961f8",
+          "size": 3238400,
+          "host_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "85c832ccdd8ff89a2ea92e3ae837ec3929b74cfff0feb06c789a3fcba927ba09",
+          "size": 3241984,
+          "host_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "e8c7e40f2c4d75168ed32dc6ff06ecef1ac4fab130341735348c2a80be9929d0",
+          "size": 11814400,
+          "host_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "074ab0303cc251aa68d3030633dd41029e82ba2e1dfd7cac20cf759956cb762a",
+          "size": 11820032,
+          "host_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "6ac934abecd4385c00cb3aaf8d9573bc49896d64bf21fc250ac41aceab49a9e5",
+          "size": 4553216,
+          "host_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "203e8cabb83b8f387f64e1ef8a0e751611fd9a73ef3883e92a1bec7f16b0b428",
+          "size": 12253696,
+          "host_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "6f0dc1a4161e4fd70bdcf122cea26ffb194af0c3d8739ce555facbb385e62feb",
+          "size": 11877888,
+          "host_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "211e39c5efd53b25d934bfd920fd60a6ccd1dea9177f31169502d19deea376a9",
+          "size": 11821568,
+          "host_exit": 0
+        }
+      ],
+      "pe_count": 10,
+      "graphics_imports": [
+        "d3d11.dll"
+      ],
+      "qt_or_external_crt": [],
+      "pe_status": [
+        "review"
+      ]
+    },
+    "x86-software-shared": {
+      "ctest_passed": 14,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "ecd400f512ab48131ef2b20c8b13e63ebf85ccecc2ed794df401ed0ce59bb1af",
+          "size": 11264,
+          "host_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "873cc1f32d3c250df766e08ed1bc7e35305884dee3d095c654e4af95138de805",
+          "size": 39936,
+          "host_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "6a16cda4d0010bab13afc4da194e0bdd507e2212384ee8148ae5448814ef9f45",
+          "size": 12800,
+          "host_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "bfb51cf96a781bcbf1279c873e7f33f3ce7f88cfb40a42ddd2fefd1f9b7c9b25",
+          "size": 17408,
+          "host_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "d7676eeae591d6e19cd9cfde10af1559890065970af72ade8f9d7b511fb773fa",
+          "size": 27136,
+          "host_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "1664cdb18cd85c90f30db60c90c534efa01df9fbcf09e48994bb28d9cd24d146",
+          "size": 22528,
+          "host_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "3866e24dda34c30aec2f35874a199044526182aebf236ab57201dd5f7858a054",
+          "size": 15360,
+          "host_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "7ac50854d2a76be699dc851452ce03c14b4c2eab45520bb6ab62cd20e786f5b5",
+          "size": 207360,
+          "host_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "9084634d5fc81fbd9e5d9aeee718217f80ce08395287fd9deb2fde963eba8303",
+          "size": 49664,
+          "host_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "b2d24d00274fc34a556d81cdacdacab68df9b228d73114775651f41f2cd7e501",
+          "size": 26112,
+          "host_exit": 0
+        }
+      ],
+      "pe_count": 30,
+      "graphics_imports": [],
+      "qt_or_external_crt": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "qt5core.dll",
+        "qt5gui.dll",
+        "qt5sql.dll",
+        "qt5widgets.dll",
+        "vcruntime140.dll"
+      ],
+      "pe_status": [
+        "review"
+      ]
+    },
+    "x86-software-static": {
+      "ctest_passed": 14,
+      "files": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "e3dabc65be774932afa1623d1a027f3e8846c40a550438289daa4d9615644c89",
+          "size": 7903232,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "ed0c77ba541ccbc5b4d965d17b26b323868a296544b330f4d2184fede9a381f8",
+          "size": 11553792,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "console.exe",
+          "sha256": "837cc0b65457863a1290a42e97540c4e19d429de5ce2906eb1da7025f33fb725",
+          "size": 3238400,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "28413da576429077cd8fd285946136fcf884f075086e75657fdcbe801b852103",
+          "size": 3241984,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "0f5c671daa6fe7d610f38df938a99fd612e1556e31fde83de257e12aea22a981",
+          "size": 11546112,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "e9741f8582bf917837ebe3b0810baf4552a69df40eb8ca942f5c6171ed46f5ab",
+          "size": 11551744,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "a9b347dbd6f86767ffc43a1dd0d4032aa99ff688a71322d3959e7f23d845c2d7",
+          "size": 4553216,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "37c94d4aa5df622d2c4c7f022e887969a177ff9b9cc970b5dbd4f687f7c80607",
+          "size": 11984384,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "76b3cb7a74785cf1c8d8bbb8ce44e9583e39b2a50557bf468920ebca84c398f5",
+          "size": 11609600,
+          "host_exit": 0,
+          "guest_exit": 0
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "0a65d593860ffac000bd645ac8b3ab9e48c79e72272743efbfa862c4ccd8bfa2",
+          "size": 11553280,
+          "host_exit": 0,
+          "guest_exit": 0
+        }
+      ],
+      "style_lab_loaded_count_at_observation": 52,
+      "style_lab_loaded_graphics_matches": [],
+      "pe_count": 10,
+      "graphics_imports": [],
+      "qt_or_external_crt": [],
+      "pe_status": [
+        "review"
+      ]
+    }
+  }
+}

@@ -1,6 +1,8 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Source,
-      [Parameter(Mandatory)][string]$Kit,
+      [string]$Kit,[string]$SdkRoot,
+      [ValidateSet('Desktop','Software')][string]$Graphics='Desktop',
+      [ValidateSet('Shared','Static')][string]$Linkage='Shared',
       [Parameter(Mandatory)][string]$Build,
       [ValidateSet('Release','Debug','RelWithDebInfo')][string]$Config='Release',
       [ValidateSet('x64','x86')][string]$Arch='x64',
@@ -10,8 +12,9 @@ param([Parameter(Mandatory)][string]$Source,
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Toolchain.ps1"
 Set-QtToolchain $Arch $Toolset
-$env:QT51519_ROOT=(Resolve-Path -LiteralPath $Kit).ProviderPath
-Assert-QtKit $env:QT51519_ROOT $Arch $Toolset
+$env:QT51519_ROOT=Resolve-QtPrefix $Kit $SdkRoot $Arch $Graphics $Linkage
+Assert-QtKit $env:QT51519_ROOT $Arch $Toolset $Linkage $Graphics
+Enable-QtBuildTools $env:QT51519_ROOT
 $env:Path="$env:QT51519_ROOT\bin;$env:Path"
 $env:QT_PLUGIN_PATH="$env:QT51519_ROOT\plugins"
 $env:QT_QPA_PLATFORM_PLUGIN_PATH="$env:QT_PLUGIN_PATH\platforms"
@@ -27,7 +30,21 @@ if (Test-Path -LiteralPath "$Build\CMakeCache.txt") {
 }
 Push-Location -LiteralPath $Source
 try {
-    Invoke-Checked cmake.exe @('--preset',$Config,'-B',$Build,"-DCMAKE_CXX_STANDARD=$Standard","-DCMAKE_CXX_COMPILER:FILEPATH=$compiler")
+    $static=if ($Linkage -eq 'Static') {'ON'} else {'OFF'}
+    $software=if ($Graphics -eq 'Software') {'ON'} else {'OFF'}
+    Invoke-Checked cmake.exe @('--preset',$Config,'-B',$Build,"-DCMAKE_CXX_STANDARD=$Standard","-DCMAKE_CXX_COMPILER:FILEPATH=$compiler","-DAPP_STATIC_QT:BOOL=$static","-DAPP_SOFTWARE:BOOL=$software")
     Invoke-Checked cmake.exe @('--build',$Build,'--parallel',"$Jobs")
+    if ($Linkage -eq 'Static' -or $Graphics -eq 'Software') {
+        $reports=foreach ($program in (Get-ChildItem -LiteralPath $Build -File -Filter '*.exe')) {
+            & "$PSScriptRoot/Test-BuildProfile.ps1" -Path $program.FullName -Arch $Arch -Graphics $Graphics -Linkage $Linkage
+        }
+        if (!$reports) {throw 'Expected at least one example EXE'}
+        if ($Linkage -eq 'Shared') {
+            foreach ($lib in 'bin/Qt5Gui.dll','bin/Qt5Widgets.dll','plugins/platforms/qwindows.dll') {
+                $reports=@($reports)+@(& "$PSScriptRoot/Test-BuildProfile.ps1" -Path "$env:QT51519_ROOT/$lib" -Arch $Arch -Graphics $Graphics)
+            }
+        }
+        $reports | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath "$Build/pe-profile.json" -Encoding UTF8
+    }
     Invoke-Checked ctest.exe @('--test-dir',$Build,'--output-on-failure','--no-tests=error')
 } finally {Pop-Location}
