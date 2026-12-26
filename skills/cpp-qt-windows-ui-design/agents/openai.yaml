@@ -1,0 +1,4 @@
+interface:
+  display_name: "C++ Qt Windows UI Design"
+  short_description: "Design and reproduce accessible Qt desktop interfaces"
+  default_prompt: "Use $cpp-qt-windows-ui-design to reproduce this Windows interface in Qt Widgets."

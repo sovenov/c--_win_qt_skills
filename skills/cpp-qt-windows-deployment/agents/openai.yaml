@@ -1,0 +1,4 @@
+interface:
+  display_name: "C++ Qt Windows Deployment"
+  short_description: "Audit and package Qt applications for Windows"
+  default_prompt: "Use $cpp-qt-windows-deployment to inspect and stage this Windows Qt release."

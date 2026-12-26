@@ -1,0 +1,386 @@
+{
+  "profiles": [
+    {
+      "id": "classic",
+      "name": "Windows Classic",
+      "font": "Tahoma",
+      "size": 13,
+      "gap": 6,
+      "radius": 0,
+      "density": 30,
+      "line": 2,
+      "appearance": "bevel",
+      "light": {
+        "accent": "#000080",
+        "background": "#c6c6c6",
+        "surface": "#ffffff",
+        "text": "#101010"
+      },
+      "dark": {
+        "accent": "#89afff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "xp",
+      "name": "Windows XP",
+      "font": "Tahoma",
+      "size": 13,
+      "gap": 8,
+      "radius": 5,
+      "density": 33,
+      "line": 2,
+      "appearance": "luna",
+      "light": {
+        "accent": "#1756c5",
+        "background": "#ece9d8",
+        "surface": "#fffef9",
+        "text": "#16274a"
+      },
+      "dark": {
+        "accent": "#70b6ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "aero",
+      "name": "Windows 7 Aero",
+      "font": "Segoe UI",
+      "size": 13,
+      "gap": 9,
+      "radius": 6,
+      "density": 34,
+      "line": 1,
+      "appearance": "glass",
+      "light": {
+        "accent": "#11649c",
+        "background": "#daeaf7",
+        "surface": "#fcfeff",
+        "text": "#183248"
+      },
+      "dark": {
+        "accent": "#73d8ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "win10",
+      "name": "Windows 10",
+      "font": "Segoe UI",
+      "size": 14,
+      "gap": 10,
+      "radius": 0,
+      "density": 36,
+      "line": 1,
+      "appearance": "flat",
+      "light": {
+        "accent": "#005ca8",
+        "background": "#edf2f6",
+        "surface": "#ffffff",
+        "text": "#182432"
+      },
+      "dark": {
+        "accent": "#6bc3ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "fluent",
+      "name": "Windows 11 Fluent",
+      "font": "Segoe UI",
+      "size": 14,
+      "gap": 12,
+      "radius": 9,
+      "density": 38,
+      "line": 1,
+      "appearance": "soft",
+      "light": {
+        "accent": "#235dc2",
+        "background": "#eef3fa",
+        "surface": "#ffffff",
+        "text": "#192c47"
+      },
+      "dark": {
+        "accent": "#95bcff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "mac",
+      "name": "macOS",
+      "font": "Arial",
+      "size": 14,
+      "gap": 11,
+      "radius": 12,
+      "density": 36,
+      "line": 1,
+      "appearance": "unified",
+      "light": {
+        "accent": "#0561ba",
+        "background": "#eaebef",
+        "surface": "#ffffff",
+        "text": "#27272e"
+      },
+      "dark": {
+        "accent": "#68b4ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "material",
+      "name": "Material Design 3",
+      "font": "Segoe UI",
+      "size": 15,
+      "gap": 15,
+      "radius": 20,
+      "density": 44,
+      "line": 0,
+      "appearance": "tonal",
+      "light": {
+        "accent": "#604090",
+        "background": "#f2ecfc",
+        "surface": "#fefaff",
+        "text": "#332546"
+      },
+      "dark": {
+        "accent": "#ccb4ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "bootstrap",
+      "name": "Bootstrap",
+      "font": "Arial",
+      "size": 15,
+      "gap": 12,
+      "radius": 5,
+      "density": 39,
+      "line": 1,
+      "appearance": "outlined",
+      "light": {
+        "accent": "#124fb9",
+        "background": "#eef2f5",
+        "surface": "#ffffff",
+        "text": "#212529"
+      },
+      "dark": {
+        "accent": "#80b6ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "tailwind",
+      "name": "Tailwind CSS",
+      "font": "Verdana",
+      "size": 13,
+      "gap": 14,
+      "radius": 8,
+      "density": 37,
+      "line": 1,
+      "appearance": "ring",
+      "light": {
+        "accent": "#4e39bf",
+        "background": "#f2f5fa",
+        "surface": "#ffffff",
+        "text": "#172238"
+      },
+      "dark": {
+        "accent": "#ada3ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "font": "Arial",
+      "size": 14,
+      "gap": 17,
+      "radius": 2,
+      "density": 39,
+      "line": 0,
+      "appearance": "quiet",
+      "light": {
+        "accent": "#313947",
+        "background": "#f6f7f8",
+        "surface": "#ffffff",
+        "text": "#17202f"
+      },
+      "dark": {
+        "accent": "#dbdfff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Professional Dark",
+      "font": "Segoe UI",
+      "size": 14,
+      "gap": 10,
+      "radius": 5,
+      "density": 35,
+      "line": 1,
+      "appearance": "studio",
+      "light": {
+        "accent": "#006952",
+        "background": "#eef3f2",
+        "surface": "#ffffff",
+        "text": "#1a2d2a"
+      },
+      "dark": {
+        "accent": "#5cdebf",
+        "background": "#0e1c20",
+        "surface": "#152b30",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "font": "Georgia",
+      "size": 16,
+      "gap": 16,
+      "radius": 1,
+      "density": 42,
+      "line": 1,
+      "appearance": "print",
+      "light": {
+        "accent": "#87402a",
+        "background": "#eee9dd",
+        "surface": "#fffdf6",
+        "text": "#403326"
+      },
+      "dark": {
+        "accent": "#ffc598",
+        "background": "#231d19",
+        "surface": "#342920",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "ide",
+      "name": "IDE",
+      "font": "Consolas",
+      "size": 14,
+      "gap": 6,
+      "radius": 3,
+      "density": 30,
+      "line": 1,
+      "appearance": "editor",
+      "light": {
+        "accent": "#3e53ab",
+        "background": "#e7ecf3",
+        "surface": "#fafbff",
+        "text": "#1a2540"
+      },
+      "dark": {
+        "accent": "#91b5ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "industrial",
+      "name": "Industrial",
+      "font": "Tahoma",
+      "size": 14,
+      "gap": 8,
+      "radius": 1,
+      "density": 40,
+      "line": 2,
+      "appearance": "signal",
+      "light": {
+        "accent": "#945000",
+        "background": "#e3e6e7",
+        "surface": "#ffffff",
+        "text": "#171f27"
+      },
+      "dark": {
+        "accent": "#ffb950",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "font": "Segoe UI",
+      "size": 15,
+      "gap": 14,
+      "radius": 14,
+      "density": 42,
+      "line": 1,
+      "appearance": "tiles",
+      "light": {
+        "accent": "#116771",
+        "background": "#ebf6f6",
+        "surface": "#ffffff",
+        "text": "#123643"
+      },
+      "dark": {
+        "accent": "#54d5dc",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    },
+    {
+      "id": "compact",
+      "name": "Compact Power User",
+      "font": "Tahoma",
+      "size": 12,
+      "gap": 4,
+      "radius": 2,
+      "density": 25,
+      "line": 1,
+      "appearance": "dense",
+      "light": {
+        "accent": "#334782",
+        "background": "#e8edf2",
+        "surface": "#fdfefe",
+        "text": "#15233f"
+      },
+      "dark": {
+        "accent": "#acc4ff",
+        "background": "#141925",
+        "surface": "#202839",
+        "text": "#f2f5fa"
+      }
+    }
+  ],
+  "layouts": [
+    "Верхнее меню",
+    "Боковая панель",
+    "Верхняя навигация",
+    "Вкладки",
+    "Две панели",
+    "Панель мониторинга",
+    "Рабочая среда IDE",
+    "Настройки",
+    "Таблица",
+    "Пошаговый мастер",
+    "Компактная утилита",
+    "Несколько окон"
+  ]
+}

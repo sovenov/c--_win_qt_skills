@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Style Lab — Галерея Qt для Windows</title>
+<link rel="stylesheet" href="gallery.css">
+<script defer src="data.js"></script><script defer src="gallery.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#285fe8" d="M2 10 18 1l16 9-16 9z"/><path fill="#1646ac" d="m2 14 14 8v13L2 27z"/><path fill="#54c9b0" d="m20 22 14-8v13l-14 8z"/></svg>Style Lab</div>
+ <nav aria-label="Разделы"><button data-tab="editor" aria-pressed="true">Мастерская</button><button data-tab="catalog">Компоненты <small>64</small></button><button data-tab="shots">Снимки Qt</button></nav>
+ <div class="actions"><input type="file" accept="application/json,.json" hidden id="upload"><button id="import">↑ Импорт</button><button class="main" id="export">↓ Экспорт JSON</button></div>
+</header>
+<section id="editor">
+ <aside><div class="section"><h2>Стили</h2><small>16</small></div><div id="styles"></div></aside>
+ <main>
+  <div class="heading"><div><span class="over">Предпросмотр</span><h1 id="name"></h1></div>
+   <div class="toolbar"><div class="modes"><button id="light" title="Светлая тема" aria-label="Светлая тема">☀</button><button id="dark" title="Тёмная тема" aria-label="Тёмная тема">☾</button></div>
+   <button id="compare" aria-pressed="false">◫ Сравнить</button></div>
+  </div>
+  <div id="pair" hidden><label>Второй стиль <select id="other"></select></label></div>
+  <div id="preview"></div>
+  <div class="legend"><span>HTML-макет · Демонстрационные данные</span><span>Qt Widgets  /  5.15.19</span></div>
+ </main>
+ <section class="panel">
+  <div class="section"><h2>Оформление</h2><button id="reset">Сбросить</button></div>
+  <label>Компоновка<select id="layout"></select></label>
+  <h3>Палитра</h3>
+  <div id="colors"></div><div id="contrast" role="status"></div>
+  <h3>Текст и размеры</h3>
+  <label>Шрифт<select id="font"></select></label>
+  <div id="scales"></div>
+ </section>
+</section>
+<section class="page" id="catalog" hidden>
+ <h1>Компоненты Qt Widgets</h1><p>Выберите номер в нативном Style Lab, чтобы попробовать компонент. Здесь приведены состояния и условия проверки.</p>
+ <input id="query" type="search" placeholder="Найти по имени или классу Qt" aria-label="Поиск компонентов">
+ <div id="cards"></div>
+</section>
+<section class="page" id="shots" hidden>
+ <h1>Снимки Qt Widgets</h1><p>Клиентская область Style Lab на Windows 11. Изображения получены через QWidget::grab() в Qt 5.15.19 Open Source.</p>
+ <div id="images"></div>
+</section>
+<div id="note" role="status" hidden></div>
+</body></html>

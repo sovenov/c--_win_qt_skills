@@ -1,0 +1,405 @@
+{
+  "date": "2026-12-26",
+  "qt": "5.15.19 Open Source shared Release",
+  "toolset": "MSVC v143 14.44.35207",
+  "host": "Windows 11 IoT Enterprise LTSC x64 26100.9168",
+  "guest": "Windows 10 Enterprise LTSB 2016 x64 14393.2430",
+  "smoke_argument": "--smoke",
+  "note": "Single process runs including startup. PE reference is the host. Durations are not benchmark rankings.",
+  "builds": {
+    "x64": {
+      "ctest_passed": 15,
+      "host_pe": {
+        "status": "review",
+        "images": 31,
+        "errors": 0,
+        "review": 8
+      },
+      "smoke": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "8ddbf9d87e498ff309a45433af552d5e5ca233e1a3d8e2d28fb6f2d4d65348bd",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 358.0,
+          "guest_ms": 122
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "580583047f1cdb40f5af261d2bf563248336825ea246b28fc1c10ba64134260b",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 464.0,
+          "guest_ms": 339
+        },
+        {
+          "program": "console.exe",
+          "sha256": "411df355774d3789d35de4beef0062ba7ffe7f9a67f3d88cd229ad1620c2cabf",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 16.0,
+          "guest_ms": 27
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "2a941806f168958805467c83f9987a63b2b541bd3a6e2eecb5dc0ad5a0b7f370",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 30.0,
+          "guest_ms": 46
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "66893af00aa0a128cb1e6cc4769830bace9ed72e6ce0b003e3439bd3fa3705ae",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 336.0,
+          "guest_ms": 324
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "4a5c460b6f2328689d32c2693faebef3a98870134739e90bf214182cfa8721f3",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 432.0,
+          "guest_ms": 411
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "1ed6227f2d5b7887cdf2ebb88fdbb418dff763d73ab1beda713f4591eb46f246",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 36.0,
+          "guest_ms": 67
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "c9d1c39479525b23576b200f2df8f8f60219c30808c837a99b46e02a851a5eca",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 1461.0,
+          "guest_ms": 1270
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "25257adca3f2534af45195ed1e32551865fdc547121677ef20b41ff045daaef9",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 267.0,
+          "guest_ms": 242
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "57727a82e9a8b43bc6bac7ad5d3a6aabdeb2182da498a6f847ec2972ccdcc8df",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 420.0,
+          "guest_ms": 434
+        }
+      ]
+    },
+    "x86": {
+      "ctest_passed": 15,
+      "host_pe": {
+        "status": "review",
+        "images": 30,
+        "errors": 0,
+        "review": 8
+      },
+      "smoke": [
+        {
+          "program": "acceleration.exe",
+          "sha256": "2129deb5242e784c1ced7c077bd070bf566b3ed84b6b82c845199fbe737cc08e",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 237.0,
+          "guest_ms": 127
+        },
+        {
+          "program": "catalog.exe",
+          "sha256": "025c58317e76e36bce22f064072b4fa97a15da5763f3f21fff0648d8ff53a51c",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 352.0,
+          "guest_ms": 375
+        },
+        {
+          "program": "console.exe",
+          "sha256": "d7dc6e5803d9719afb726b079b33a30adedff40f101d3890b66c70c8e0b4e63a",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 19.0,
+          "guest_ms": 37
+        },
+        {
+          "program": "cpu.exe",
+          "sha256": "043e56666985a47270a4af875efb7a175f079675492a98326fb4b728ff92937d",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 37.0,
+          "guest_ms": 53
+        },
+        {
+          "program": "desktop.exe",
+          "sha256": "5fbabfab538d5d69b3f1dc3197fcdb7f210c3c1524a1e727c1959427afd693f3",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 309.0,
+          "guest_ms": 330
+        },
+        {
+          "program": "monitor.exe",
+          "sha256": "face680ddf2fa354cc5e35460ec9567c4692b325b65420db382f9288f9b6f75b",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 411.0,
+          "guest_ms": 419
+        },
+        {
+          "program": "sqlite.exe",
+          "sha256": "a82fb886d5bb57ce3a924e5959605be7290c160afaef290ebd30c7eda5679082",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 36.0,
+          "guest_ms": 74
+        },
+        {
+          "program": "style-lab.exe",
+          "sha256": "b4c03aaaa5e3091993ae5741861a5557cdf9ac9e74f7f25cbe2ced949a23f4b4",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 1194.0,
+          "guest_ms": 1206
+        },
+        {
+          "program": "transfer.exe",
+          "sha256": "aa2768d2cd6c002aefd69441ffeda2227551274878715378bace527dde025cc7",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 232.0,
+          "guest_ms": 248
+        },
+        {
+          "program": "tray.exe",
+          "sha256": "5e9d7909f992bb5a5b6a12fe2cbbf5413bc3bf2b8f3550d3122708b9cd8ba220",
+          "host_exit": 0,
+          "guest_exit": 0,
+          "host_ms": 408.0,
+          "guest_ms": 457
+        }
+      ]
+    }
+  },
+  "pilot_02": {
+    "control": {
+      "cpp_sha256": "dfd2cb871660a39cecab4fd588a0f507b132164e023479d474c8aee6d2384a4f",
+      "tests": {
+        "empty": {
+          "passed": true,
+          "seconds": 0.019,
+          "exit": 0
+        },
+        "lf": {
+          "passed": true,
+          "seconds": 0.0167,
+          "exit": 0
+        },
+        "tail": {
+          "passed": true,
+          "seconds": 0.0166,
+          "exit": 0
+        },
+        "mixed": {
+          "passed": true,
+          "seconds": 0.017,
+          "exit": 0
+        },
+        "nul": {
+          "passed": true,
+          "seconds": 0.0188,
+          "exit": 0
+        },
+        "boundary": {
+          "passed": true,
+          "seconds": 0.0183,
+          "exit": 0
+        },
+        "long": {
+          "passed": true,
+          "seconds": 0.0203,
+          "exit": 0
+        },
+        "cr": {
+          "passed": true,
+          "seconds": 0.0209,
+          "exit": 0
+        },
+        "no_args": {
+          "passed": true,
+          "seconds": 0.0187,
+          "exit": 2
+        },
+        "too_many": {
+          "passed": true,
+          "seconds": 0.0162,
+          "exit": 2
+        },
+        "missing": {
+          "passed": true,
+          "seconds": 0.0157,
+          "exit": 1
+        },
+        "directory": {
+          "passed": true,
+          "seconds": 0.0156,
+          "exit": 1
+        },
+        "20GiB": {
+          "passed": true,
+          "seconds": 4.3712,
+          "exit": 0
+        }
+      }
+    },
+    "development": {
+      "cpp_sha256": "2845949dbeabcc31173dfd9fef7d40f19733a44a40f30f08ae713131a3a15d04",
+      "tests": {
+        "empty": {
+          "passed": true,
+          "seconds": 0.028,
+          "exit": 0
+        },
+        "lf": {
+          "passed": true,
+          "seconds": 0.0182,
+          "exit": 0
+        },
+        "tail": {
+          "passed": true,
+          "seconds": 0.0176,
+          "exit": 0
+        },
+        "mixed": {
+          "passed": true,
+          "seconds": 0.0191,
+          "exit": 0
+        },
+        "nul": {
+          "passed": true,
+          "seconds": 0.0171,
+          "exit": 0
+        },
+        "boundary": {
+          "passed": true,
+          "seconds": 0.0238,
+          "exit": 0
+        },
+        "long": {
+          "passed": true,
+          "seconds": 0.0191,
+          "exit": 0
+        },
+        "cr": {
+          "passed": true,
+          "seconds": 0.0182,
+          "exit": 0
+        },
+        "no_args": {
+          "passed": true,
+          "seconds": 0.0194,
+          "exit": 2
+        },
+        "too_many": {
+          "passed": true,
+          "seconds": 0.0179,
+          "exit": 2
+        },
+        "missing": {
+          "passed": true,
+          "seconds": 0.018,
+          "exit": 1
+        },
+        "directory": {
+          "passed": true,
+          "seconds": 0.0181,
+          "exit": 1
+        },
+        "20GiB": {
+          "passed": true,
+          "seconds": 4.8218,
+          "exit": 0
+        }
+      }
+    },
+    "development+deployment": {
+      "cpp_sha256": "baa2e11c09448c3ee8a5713f71e48ad08b6a9931f2df050e427d8c2dd32e4416",
+      "tests": {
+        "empty": {
+          "passed": true,
+          "seconds": 0.0198,
+          "exit": 0
+        },
+        "lf": {
+          "passed": true,
+          "seconds": 0.0185,
+          "exit": 0
+        },
+        "tail": {
+          "passed": true,
+          "seconds": 0.0176,
+          "exit": 0
+        },
+        "mixed": {
+          "passed": true,
+          "seconds": 0.0183,
+          "exit": 0
+        },
+        "nul": {
+          "passed": true,
+          "seconds": 0.0159,
+          "exit": 0
+        },
+        "boundary": {
+          "passed": true,
+          "seconds": 0.0184,
+          "exit": 0
+        },
+        "long": {
+          "passed": true,
+          "seconds": 0.0175,
+          "exit": 0
+        },
+        "cr": {
+          "passed": true,
+          "seconds": 0.0181,
+          "exit": 0
+        },
+        "no_args": {
+          "passed": true,
+          "seconds": 0.0177,
+          "exit": 2
+        },
+        "too_many": {
+          "passed": true,
+          "seconds": 0.0197,
+          "exit": 2
+        },
+        "missing": {
+          "passed": true,
+          "seconds": 0.019,
+          "exit": 1
+        },
+        "directory": {
+          "passed": true,
+          "seconds": 0.0177,
+          "exit": 1
+        },
+        "20GiB": {
+          "passed": true,
+          "seconds": 4.6977,
+          "exit": 0
+        }
+      }
+    }
+  }
+}

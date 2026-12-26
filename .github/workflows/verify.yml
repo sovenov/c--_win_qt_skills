@@ -1,0 +1,62 @@
+name: Verify skills
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_qt:
+        description: Build Qt 5.15.19 from source after accepting the Qt Open Source terms
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements.txt
+      - run: python -B -m unittest discover -s tests -v
+      - if: runner.os == 'Linux'
+        run: |
+          python -m playwright install --with-deps chromium --only-shell
+          python tests/gallery.py
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          ./skills/cpp-qt-windows-development/scripts/Check-Environment.ps1
+          ./tests/guest-runner.ps1
+  native:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_qt
+    runs-on: windows-2022
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, x86]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements.txt
+      - name: Build shared Qt
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP q
+          pwsh -NoProfile -File skills/cpp-qt-windows-development/scripts/Build-Qt.ps1 -Root $root -Arch ${{ matrix.arch }} -ConfirmLicense
+      - name: Build, audit and run
+        run: |
+          $kit=Join-Path $env:RUNNER_TEMP q/${{ matrix.arch }}-v143-release/kit
+          ./tools/verify-windows.ps1 -Kit $kit -Arch ${{ matrix.arch }} -Output .local/verification
+          ./tests/windows.ps1 -Kit $kit -Arch ${{ matrix.arch }}

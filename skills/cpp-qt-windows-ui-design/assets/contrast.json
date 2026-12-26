@@ -1,0 +1,213 @@
+{
+  "themes": {
+    "classic-light": {
+      "accent": "#000080",
+      "background": "#c6c6c6",
+      "surface": "#ffffff",
+      "text": "#101010"
+    },
+    "classic-dark": {
+      "accent": "#89afff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "xp-light": {
+      "accent": "#1756c5",
+      "background": "#ece9d8",
+      "surface": "#fffef9",
+      "text": "#16274a"
+    },
+    "xp-dark": {
+      "accent": "#70b6ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "aero-light": {
+      "accent": "#11649c",
+      "background": "#daeaf7",
+      "surface": "#fcfeff",
+      "text": "#183248"
+    },
+    "aero-dark": {
+      "accent": "#73d8ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "win10-light": {
+      "accent": "#005ca8",
+      "background": "#edf2f6",
+      "surface": "#ffffff",
+      "text": "#182432"
+    },
+    "win10-dark": {
+      "accent": "#6bc3ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "fluent-light": {
+      "accent": "#235dc2",
+      "background": "#eef3fa",
+      "surface": "#ffffff",
+      "text": "#192c47"
+    },
+    "fluent-dark": {
+      "accent": "#95bcff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "mac-light": {
+      "accent": "#0561ba",
+      "background": "#eaebef",
+      "surface": "#ffffff",
+      "text": "#27272e"
+    },
+    "mac-dark": {
+      "accent": "#68b4ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "material-light": {
+      "accent": "#604090",
+      "background": "#f2ecfc",
+      "surface": "#fefaff",
+      "text": "#332546"
+    },
+    "material-dark": {
+      "accent": "#ccb4ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "bootstrap-light": {
+      "accent": "#124fb9",
+      "background": "#eef2f5",
+      "surface": "#ffffff",
+      "text": "#212529"
+    },
+    "bootstrap-dark": {
+      "accent": "#80b6ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "tailwind-light": {
+      "accent": "#4e39bf",
+      "background": "#f2f5fa",
+      "surface": "#ffffff",
+      "text": "#172238"
+    },
+    "tailwind-dark": {
+      "accent": "#ada3ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "minimal-light": {
+      "accent": "#313947",
+      "background": "#f6f7f8",
+      "surface": "#ffffff",
+      "text": "#17202f"
+    },
+    "minimal-dark": {
+      "accent": "#dbdfff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "dark-light": {
+      "accent": "#006952",
+      "background": "#eef3f2",
+      "surface": "#ffffff",
+      "text": "#1a2d2a"
+    },
+    "dark-dark": {
+      "accent": "#5cdebf",
+      "background": "#0e1c20",
+      "surface": "#152b30",
+      "text": "#f2f5fa"
+    },
+    "paper-light": {
+      "accent": "#87402a",
+      "background": "#eee9dd",
+      "surface": "#fffdf6",
+      "text": "#403326"
+    },
+    "paper-dark": {
+      "accent": "#ffc598",
+      "background": "#231d19",
+      "surface": "#342920",
+      "text": "#f2f5fa"
+    },
+    "ide-light": {
+      "accent": "#3e53ab",
+      "background": "#e7ecf3",
+      "surface": "#fafbff",
+      "text": "#1a2540"
+    },
+    "ide-dark": {
+      "accent": "#91b5ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "industrial-light": {
+      "accent": "#945000",
+      "background": "#e3e6e7",
+      "surface": "#ffffff",
+      "text": "#171f27"
+    },
+    "industrial-dark": {
+      "accent": "#ffb950",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "dashboard-light": {
+      "accent": "#116771",
+      "background": "#ebf6f6",
+      "surface": "#ffffff",
+      "text": "#123643"
+    },
+    "dashboard-dark": {
+      "accent": "#54d5dc",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    },
+    "compact-light": {
+      "accent": "#334782",
+      "background": "#e8edf2",
+      "surface": "#fdfefe",
+      "text": "#15233f"
+    },
+    "compact-dark": {
+      "accent": "#acc4ff",
+      "background": "#141925",
+      "surface": "#202839",
+      "text": "#f2f5fa"
+    }
+  },
+  "pairs": [
+    [
+      "text",
+      "surface",
+      4.5
+    ],
+    [
+      "text",
+      "background",
+      4.5
+    ],
+    [
+      "accent",
+      "surface",
+      4.5
+    ]
+  ]
+}

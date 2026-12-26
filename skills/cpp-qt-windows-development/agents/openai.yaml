@@ -1,0 +1,4 @@
+interface:
+  display_name: "C++ Qt Windows Development"
+  short_description: "Build, debug and profile C++ Qt Windows applications"
+  default_prompt: "Use $cpp-qt-windows-development to implement and test this Windows application in Qt."
